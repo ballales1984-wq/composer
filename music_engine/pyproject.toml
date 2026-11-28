@@ -3,7 +3,7 @@ requires = ["setuptools>=61.0", "wheel"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "music-theory-engine"
+name = "music_engine"
 version = "1.0.0"
 description = "A comprehensive music theory analysis engine for guitarists and musicians"
 readme = "README.md"
