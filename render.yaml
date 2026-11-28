@@ -4,7 +4,9 @@ services:
     env: python
     plan: free
     buildCommand: |
-      pip install -e ./music_engine
+      ls -la
+      ls -la music_engine/
+      pip install --verbose -e ./music_engine
       pip install -r web_app/requirements.txt
     startCommand: python web_app/app.py
     envVars:
