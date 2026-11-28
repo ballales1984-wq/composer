@@ -8,3 +8,4 @@ numpy>=1.21.0
 simpleaudio>=1.0.4
 click>=8.0.0
 pytest>=7.0.0
+flasgger>=0.9.7
