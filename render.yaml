@@ -3,7 +3,7 @@ services:
     name: music-theory-engine
     env: python
     plan: free
-    buildCommand: pip install -e ./music_engine && pip install -r web_app/requirements.txt
+    buildCommand: pip install -r requirements.txt
     startCommand: python web_app/app.py
     envVars:
       - key: PYTHON_VERSION
