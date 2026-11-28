@@ -5,14 +5,14 @@ This module provides an interactive interface for exploring
 musical scales with visual feedback.
 """
 
+from typing import Optional
+
 import customtkinter as ctk
-from typing import List, Optional
-import sys
-import os
+
+from ..core.scales import ScaleBuilder as ScaleBuilderCore
 
 # Import modules
 from ..models.scale import Scale
-from ..core.scales import ScaleBuilder as ScaleBuilderCore
 from ..utils.audio import play_arpeggio
 from ..utils.preset_manager import get_preset_manager
 

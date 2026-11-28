@@ -5,19 +5,17 @@ This module provides functionality for playing musical notes and chords,
 helping guitarists learn to recognize sounds by ear.
 """
 
-import math
 import threading
 import time
-from typing import List, Optional, Union
-import sys
+from typing import List, Union
 
 # Initialize audio availability at module level
 AUDIO_AVAILABLE = False
 
 # Try to import audio libraries, with fallbacks
 try:
-    import pyaudio
     import numpy as np
+    import pyaudio
     AUDIO_AVAILABLE = True
     print("Using PyAudio for full audio support. - audio.py:22")
 except ImportError:
@@ -26,8 +24,8 @@ except ImportError:
 # Fallback to winsound if PyAudio not available
 if not AUDIO_AVAILABLE:
     try:
-        import winsound
         import time
+        import winsound
         AUDIO_AVAILABLE = "winsound"
         print("Using Windows builtin audio (winsound) for simple sounds. - audio.py:32")
     except ImportError:

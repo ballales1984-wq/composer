@@ -9,18 +9,19 @@ This package provides tools for:
 - Harmonic progression analysis and scale suggestions
 
 Author: AI Music Engineer
-Version: 0.1.0
+Version: 1.0.0
 """
 
-__version__ = "0.1.0"
+__version__ = "1.0.0"
 __author__ = "AI Music Engineer"
 
-# Lazy imports commented to avoid import issues when running as script
-# from .core import notes, scales, chords, arpeggios, progressions
-# from .models import note, chord, scale, arpeggio, progression
+# Core modules
+from . import integrations
+from .core import arpeggios, chords, harmony, intervals, notes, progressions, scales
+from .models import arpeggio, chord, fretboard, note, progression, scale
 
 __all__ = [
-    'notes', 'scales', 'chords', 'arpeggios', 'progressions',
-    'note', 'chord', 'scale', 'arpeggio', 'progression',
+    'notes', 'scales', 'chords', 'arpeggios', 'progressions', 'harmony', 'intervals',
+    'note', 'chord', 'scale', 'arpeggio', 'progression', 'fretboard',
     'integrations'
 ]

@@ -4,8 +4,9 @@ Music Mathematics Utilities
 This module contains mathematical functions for music theory calculations.
 """
 
-from typing import List, Optional
 import math
+from typing import List
+
 
 def semitones_between_notes(note1: str, note2: str) -> int:
     """

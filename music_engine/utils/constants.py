@@ -5,7 +5,6 @@ This module contains all the fundamental musical constants used throughout
 the music engine, including note names, intervals, scales, and chords.
 """
 
-from typing import Dict, List, Tuple
 
 # ============================================================================
 # NOTE SYSTEM CONSTANTS

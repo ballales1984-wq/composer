@@ -5,37 +5,27 @@ This module provides the main graphical interface for exploring
 music theory concepts interactively.
 """
 
+from tkinter import filedialog, messagebox
+
 import customtkinter as ctk
-from tkinter import messagebox, filedialog
-from PIL import Image, ImageTk
-import os
-
-# Import GUI components with proper path setup
-import sys
-import os
-
-# Ensure the parent directory is in the path
-parent_dir = os.path.dirname(os.path.dirname(__file__))
-if parent_dir not in sys.path:
-    sys.path.insert(0, parent_dir)
 
 try:
-    from gui.scale_explorer import ScaleExplorer
-    from gui.chord_builder import ChordBuilder
-    from gui.progression_analyzer import ProgressionAnalyzer
-    from gui.arpeggio_viewer import ArpeggioViewer
-    from gui.fretboard_viewer import FretboardViewer
-    from gui.virtual_keyboard import VirtualKeyboard
-    from gui.preset_manager import PresetManagerGUI
+    from music_engine.gui.arpeggio_viewer import ArpeggioViewer
+    from music_engine.gui.chord_builder import ChordBuilder
+    from music_engine.gui.fretboard_viewer import FretboardViewer
+    from music_engine.gui.preset_manager import PresetManagerGUI
+    from music_engine.gui.progression_analyzer import ProgressionAnalyzer
+    from music_engine.gui.scale_explorer import ScaleExplorer
+    from music_engine.gui.virtual_keyboard import VirtualKeyboard
 except ImportError:
     # Fallback for when running as script
-    from .scale_explorer import ScaleExplorer
-    from .chord_builder import ChordBuilder
-    from .progression_analyzer import ProgressionAnalyzer
     from .arpeggio_viewer import ArpeggioViewer
+    from .chord_builder import ChordBuilder
     from .fretboard_viewer import FretboardViewer
-    from .virtual_keyboard import VirtualKeyboard
     from .preset_manager import PresetManagerGUI
+    from .progression_analyzer import ProgressionAnalyzer
+    from .scale_explorer import ScaleExplorer
+    from .virtual_keyboard import VirtualKeyboard
 
 
 class MusicTheoryGUI(ctk.CTk):
@@ -229,7 +219,7 @@ class MusicTheoryGUI(ctk.CTk):
     def test_audio(self):
         """Test audio functionality."""
         try:
-            from ..utils.audio import test_audio, get_audio_status
+            from ..utils.audio import get_audio_status, test_audio
         except ImportError:
             def test_audio(): return "Audio not available"
             def get_audio_status(): return "Audio status unknown"

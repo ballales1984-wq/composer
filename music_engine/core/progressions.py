@@ -5,21 +5,12 @@ This module provides functions and classes for analyzing musical chord
 progressions, finding compatible scales, and suggesting musical ideas.
 """
 
-from typing import List, Union, Dict, Optional
+from typing import List, Optional, Union
 
-# Import with proper path handling
-import sys
-import os
-
-# Ensure parent directory is in path
-parent_dir = os.path.dirname(os.path.dirname(__file__))
-if parent_dir not in sys.path:
-    sys.path.insert(0, parent_dir)
-
-from models.note import Note
-from models.chord import Chord
-from models.scale import Scale
-from models.progression import Progression
+from music_engine.models.chord import Chord
+from music_engine.models.note import Note
+from music_engine.models.progression import Progression
+from music_engine.models.scale import Scale
 
 
 class ProgressionAnalyzer:

@@ -1,15 +1,4 @@
 import os
-import sys
-
-# Add project root directory to path for music_engine imports
-# This allows imports from both music_engine and web_app modules
-project_root = os.path.dirname(os.path.abspath(__file__))
-sys.path.insert(0, project_root)
-
-# Also add parent directory if music_engine is at the same level as web_app
-parent_dir = os.path.dirname(project_root)
-if parent_dir not in sys.path:
-    sys.path.insert(0, parent_dir)
 
 from flask import Flask, render_template, jsonify, send_from_directory
 from flask_cors import CORS
@@ -17,8 +6,14 @@ import music_engine
 from music_engine.core import scales, chords, harmony
 from music_engine.models import Scale, Chord, Progression
 
+# Import Swagger config
+from music_engine.api.swagger_config import init_swagger
+
 app = Flask(__name__, template_folder="templates", static_folder="static")
 CORS(app)
+
+# Initialize Swagger
+init_swagger(app)
 
 # Configure folders
 app.config["MUSIC_ENGINE_DIR"] = os.path.dirname(

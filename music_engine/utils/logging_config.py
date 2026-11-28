@@ -6,7 +6,6 @@ Provides centralized logging setup with file and console handlers.
 
 import logging
 import sys
-import os
 from pathlib import Path
 
 

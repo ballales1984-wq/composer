@@ -5,17 +5,17 @@ This module provides an interactive interface for analyzing
 chord progressions and finding compatible scales.
 """
 
+from typing import Optional
+
 import customtkinter as ctk
-from typing import List, Optional
-import sys
-import os
+
+from ..analysis.advanced_analytics import HarmonicAnalyzer
+from ..analysis.visualization import AnalyticsVisualizer
+from ..core.progressions import ProgressionAnalyzer as ProgressionAnalyzerCore
 
 # Import modules
 from ..models.progression import Progression
-from ..core.progressions import ProgressionAnalyzer as ProgressionAnalyzerCore
 from ..utils.preset_manager import get_preset_manager
-from ..analysis.advanced_analytics import HarmonicAnalyzer
-from ..analysis.visualization import AnalyticsVisualizer
 
 
 class ProgressionAnalyzer(ctk.CTkFrame):

@@ -5,21 +5,12 @@ This module provides graphical representations of harmonic analysis results
 using Tkinter Canvas for lightweight, integrated visualizations.
 """
 
+import math
 import tkinter as tk
 from tkinter import ttk
-from typing import Dict, List, Tuple, Optional
-import math
+from typing import Dict
 
-# Import with proper path handling
-import sys
-import os
-
-# Ensure parent directory is in path
-parent_dir = os.path.dirname(os.path.dirname(__file__))
-if parent_dir not in sys.path:
-    sys.path.insert(0, parent_dir)
-
-from models.progression import Progression
+from music_engine.models.progression import Progression
 
 
 class AnalyticsVisualizer:

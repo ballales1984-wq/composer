@@ -1,19 +1,14 @@
 """
 Unit tests for the models module.
 """
-import sys
-import os
-from pathlib import Path
-
-# Add parent directory to path
-sys.path.insert(0, str(Path(__file__).parent.parent))
 
 import pytest
-from models.note import Note
-from models.chord import Chord
-from models.scale import Scale
-from models.arpeggio import Arpeggio
+
 from music_engine.exceptions import InvalidNoteError, InvalidScaleError
+from music_engine.models.arpeggio import Arpeggio
+from music_engine.models.chord import Chord
+from music_engine.models.note import Note
+from music_engine.models.scale import Scale
 
 
 class TestNote:

@@ -7,7 +7,7 @@ name = "music-theory-engine"
 version = "1.0.0"
 description = "A comprehensive music theory analysis engine for guitarists and musicians"
 readme = "README.md"
-license = {text = "MIT"}
+license = "MIT"
 requires-python = ">=3.8"
 authors = [
     {name = "AI Music Engineer", email = "music.engine@example.com"}
@@ -19,7 +19,6 @@ classifiers = [
     "Intended Audience :: End Users/Desktop",
     "Topic :: Multimedia :: Sound/Audio :: Analysis",
     "Topic :: Education",
-    "License :: OSI Approved :: MIT License",
     "Programming Language :: Python :: 3",
     "Programming Language :: Python :: 3.8",
     "Programming Language :: Python :: 3.9",
@@ -69,10 +68,14 @@ web = [
 dev = [
     "pytest>=6.0",
     "pytest-cov>=3.0",
+    "pytest-xdist>=3.0",
     "black>=22.0",
     "flake8>=4.0",
     "mypy>=0.950",
     "ruff>=0.1.0",
+    "mutmut>=2.0",
+    "pydantic>=2.0",
+    "flasgger>=0.9.7",
 ]
 
 # Build dependencies
@@ -103,7 +106,7 @@ Issues = "https://github.com/yourusername/music-theory-engine/issues"
 
 # Dynamic versioning
 [tool.setuptools]
-packages = ["music_engine"]
+packages = {find = {}}
 
 [tool.setuptools.dynamic]
 version = {attr = "music_engine.__version__"}
@@ -215,4 +218,11 @@ exclude_lines = [
     "if TYPE_CHECKING:",
     "@abstractmethod",
 ]
+
+[tool.mutmut]
+paths_to_mutate = "music_engine"
+backup = false
+runner = "python -m pytest music_engine/tests/ -x --tb=short"
+tests_dir = "music_engine/tests/"
+dict_synonyms = true
 

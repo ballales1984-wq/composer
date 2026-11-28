@@ -5,21 +5,12 @@ This module provides functions and classes for building musical arpeggios
 from chords and scales with different directions and patterns.
 """
 
-from typing import Union, List
+from typing import List, Union
 
-# Import with proper path handling
-import sys
-import os
-
-# Ensure parent directory is in path
-parent_dir = os.path.dirname(os.path.dirname(__file__))
-if parent_dir not in sys.path:
-    sys.path.insert(0, parent_dir)
-
-from models.note import Note
-from models.chord import Chord
-from models.scale import Scale
-from models.arpeggio import Arpeggio
+from music_engine.models.arpeggio import Arpeggio
+from music_engine.models.chord import Chord
+from music_engine.models.note import Note
+from music_engine.models.scale import Scale
 
 # Add CHORD_INTERVALS constant for arpeggio parsing
 CHORD_INTERVALS = {
@@ -73,7 +64,6 @@ class ArpeggioBuilder:
         """
         if isinstance(scale, str):
             # Simple scale parsing - could be enhanced
-            from .scales import ScaleBuilder
             # Assume format like "C major" or "A minor"
             parts = scale.split()
             if len(parts) == 2:

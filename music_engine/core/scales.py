@@ -9,12 +9,16 @@ This module provides functions and classes for building all types of musical sca
 - Other common scales (whole tone, chromatic, diminished, augmented)
 """
 
-from typing import Union, List, Optional
 import logging
+from typing import List, Union
 
 # Import validators for robust input validation
 try:
-    from utils.validators import validate_note_input, validate_scale_type, validate_intervals
+    from music_engine.utils.validators import (
+        validate_intervals,
+        validate_note_input,
+        validate_scale_type,
+    )
 except ImportError:
     # Fallback if validators not available
     def validate_note_input(value):
@@ -26,21 +30,12 @@ except ImportError:
     def validate_intervals(intervals):
         return isinstance(intervals, list) and len(intervals) > 0, ""
 
-# Import with proper path handling
-import sys
-import os
-
-# Ensure parent directory is in path
-parent_dir = os.path.dirname(os.path.dirname(__file__))
-if parent_dir not in sys.path:
-    sys.path.insert(0, parent_dir)
-
-from models.note import Note
-from models.scale import Scale
+from music_engine.models.note import Note
+from music_engine.models.scale import Scale
 
 # Import centralized constants
 try:
-    from utils.constants import SCALE_INTERVALS
+    from music_engine.utils.constants import SCALE_INTERVALS
 except ImportError:
     # Fallback to local definition if import fails
     SCALE_INTERVALS = {

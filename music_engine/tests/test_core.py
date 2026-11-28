@@ -1,15 +1,8 @@
 """
 Unit tests for the core modules.
 """
-import sys
-import os
-from pathlib import Path
 
-# Add parent directory to path
-sys.path.insert(0, str(Path(__file__).parent.parent))
-
-import pytest
-from core import scales, chords, arpeggios, progressions
+from music_engine.core import arpeggios, chords, progressions, scales
 
 
 class TestScalesCore:

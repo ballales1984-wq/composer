@@ -8,7 +8,7 @@ and more informative error messages throughout the package.
 
 class MusicEngineError(Exception):
     """Base exception for all Music Theory Engine errors."""
-    
+
     def __init__(self, message: str, details: dict = None):
         super().__init__(message)
         self.message = message

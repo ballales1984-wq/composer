@@ -5,10 +5,10 @@ This module defines the Note class, which represents a musical note
 with its name, accidental, and semitone value.
 """
 
-from typing import Optional, Union, List
+from typing import List, Optional, Union
 
 # Import custom exceptions
-from music_engine.exceptions import InvalidNoteError, ValidationError
+from music_engine.exceptions import InvalidNoteError
 
 # Constants (copied to avoid circular imports)
 NATURAL_NOTES = ['C', 'D', 'E', 'F', 'G', 'A', 'B']
@@ -161,7 +161,7 @@ class Note:
             InvalidNoteError: If semitone value is out of range
         """
         if not (0 <= semitone <= 11):
-            raise InvalidNoteError(f"Semitone value must be between 0 and 11, got {semitone}", 
+            raise InvalidNoteError(f"Semitone value must be between 0 and 11, got {semitone}",
                                   details={'semitone': semitone, 'valid_range': '0-11'})
 
         names = SEMITONE_TO_NOTES[semitone]
@@ -171,7 +171,7 @@ class Note:
             name = names[0] if use_sharps else names[1]
 
         return cls(name, octave=octave)
-    
+
     @classmethod
     def from_midi(cls, midi_number: int) -> 'Note':
         """
@@ -192,14 +192,14 @@ class Note:
             InvalidNoteError: If MIDI number is out of range
         """
         if not (0 <= midi_number <= 127):
-            raise InvalidNoteError(f"MIDI note number must be between 0 and 127, got {midi_number}", 
+            raise InvalidNoteError(f"MIDI note number must be between 0 and 127, got {midi_number}",
                                   details={'midi_number': midi_number, 'valid_range': '0-127'})
-        
+
         # Calculate octave and semitone
         # MIDI 60 = C4, so octave = midi // 12 - 1
         octave = midi_number // 12 - 1
         semitone = midi_number % 12
-        
+
         return cls.from_semitone(semitone, octave, use_sharps=True)
 
     @property
@@ -225,7 +225,7 @@ class Note:
         For the chromatic index (0-11), use the 'chroma' property.
         """
         return self.midi
-    
+
     @property
     def chroma(self) -> int:
         """Get the chromatic index (0-11), independent of octave.
@@ -233,7 +233,7 @@ class Note:
         C any octave = 0, C# = 1, ..., B = 11
         """
         return self._semitone
-    
+
     @property
     def midi(self) -> int:
         """Get the MIDI note number (0-127).
@@ -244,7 +244,7 @@ class Note:
         - 127 = G8
         """
         return (self._octave + 1) * 12 + self._semitone
-    
+
     @property
     def frequency(self) -> float:
         """Get the frequency in Hz.
@@ -396,7 +396,7 @@ class Note:
         return NotImplemented
 
     # ==================== Conversion Methods ====================
-    
+
     def to_music21(self):
         """
         Convert this Note to a music21 note.
@@ -409,7 +409,7 @@ class Note:
         """
         from music_engine.integrations.music21_adapter import note_to_music21
         return note_to_music21(self)
-    
+
     @classmethod
     def from_music21(cls, m21_note):
         """
@@ -423,7 +423,7 @@ class Note:
         """
         from music_engine.integrations.music21_adapter import music21_to_note
         return music21_to_note(m21_note)
-    
+
     def to_mingus(self):
         """
         Convert this Note to a mingus Note.
@@ -436,7 +436,7 @@ class Note:
         """
         from music_engine.integrations.mingus_adapter import note_to_mingus
         return note_to_mingus(self)
-    
+
     @classmethod
     def from_mingus(cls, mingus_note):
         """

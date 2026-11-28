@@ -5,8 +5,8 @@ This module provides the Interval class for representing and calculating
 musical intervals between notes.
 """
 
-from typing import Optional, Union, Tuple
 from enum import Enum
+from typing import Optional
 
 
 class IntervalQuality(Enum):
@@ -35,7 +35,7 @@ class Interval:
         >>> i.semitones  # 4
         >>> i.short_name  # 'M3'
     """
-    
+
     # Standard interval names indexed by semitones
     INTERVAL_NAMES = {
         0: ('unison', 'P1'),
@@ -52,7 +52,7 @@ class Interval:
         11: ('major 7th', 'M7'),
         12: ('octave', 'P8'),
     }
-    
+
     # Extended intervals (compound)
     EXTENDED_INTERVALS = {
         13: ('minor 9th', 'm9'),
@@ -68,10 +68,10 @@ class Interval:
         23: ('major 14th', 'M14'),
         24: ('double octave', 'P15'),
     }
-    
+
     # All intervals combined
     ALL_INTERVALS = {**INTERVAL_NAMES, **EXTENDED_INTERVALS}
-    
+
     def __init__(self, semitones: int, quality: Optional[IntervalQuality] = None):
         """
         Initialize an Interval.
@@ -85,10 +85,10 @@ class Interval:
         """
         if semitones < 0 or semitones > 24:
             raise ValueError(f"Semitones must be between 0 and 24, got {semitones}")
-        
+
         self._semitones = semitones
         self._quality = quality or self._infer_quality(semitones)
-    
+
     @staticmethod
     def _infer_quality(semitones: int) -> IntervalQuality:
         """Infer the quality of an interval from its semitones."""
@@ -109,12 +109,12 @@ class Interval:
             return IntervalQuality.AUGMENTED
         else:
             return IntervalQuality.MAJOR
-    
+
     @property
     def semitones(self) -> int:
         """Get the number of semitones in the interval."""
         return self._semitones
-    
+
     @property
     def name(self) -> str:
         """Get the full name of the interval."""
@@ -123,7 +123,7 @@ class Interval:
         elif self._semitones in self.EXTENDED_INTERVALS:
             return self.EXTENDED_INTERVALS[self._semitones][0]
         return f"unknown interval ({self._semitones} semitones)"
-    
+
     @property
     def short_name(self) -> str:
         """Get the short name of the interval."""
@@ -132,42 +132,42 @@ class Interval:
         elif self._semitones in self.EXTENDED_INTERVALS:
             return self.EXTENDED_INTERVALS[self._semitones][1]
         return str(self._semitones)
-    
+
     @property
     def quality(self) -> IntervalQuality:
         """Get the quality of the interval."""
         return self._quality
-    
+
     @property
     def is_perfect(self) -> bool:
         """Check if this is a perfect interval (unison, 4th, 5th, octave)."""
         return self._quality == IntervalQuality.PERFECT
-    
+
     @property
     def is_major_minor(self) -> bool:
         """Check if this is a major/minor interval (2nd, 3rd, 6th, 7th)."""
         return self._quality in [IntervalQuality.MAJOR, IntervalQuality.MINOR]
-    
+
     @property
     def is_consonance(self) -> bool:
         """Check if this is a consonance (perfect consonances)."""
         return self._semitones in [0, 3, 4, 5, 7, 8, 9, 12]
-    
+
     @property
     def is_dissonance(self) -> bool:
         """Check if this is a dissonance."""
         return self._semitones in [1, 2, 6, 10, 11]
-    
+
     @property
     def simple_semitones(self) -> int:
         """Get the simple interval (octave reduced)."""
         return self._semitones % 12
-    
+
     @property
     def octaves(self) -> int:
         """Get the number of octaves in the interval."""
         return self._semitones // 12
-    
+
     @property
     def interval_number(self) -> int:
         """Get the interval number (1=unison, 2=2nd, etc.)."""
@@ -179,7 +179,7 @@ class Interval:
             10: 7, 11: 7, 12: 8
         }
         return number_map.get(simple, 1) + (self.octaves * 7)
-    
+
     @staticmethod
     def between(semitone1: int, semitone2: int) -> 'Interval':
         """
@@ -195,13 +195,13 @@ class Interval:
         # Calculate the smallest distance (handling wrap-around)
         diff = (semitone2 - semitone1) % 12
         reverse_diff = (semitone1 - semitone2) % 12
-        
+
         # Use the smaller distance for simple intervals
         if diff <= reverse_diff:
             return Interval(diff)
         else:
             return Interval(reverse_diff)
-    
+
     @staticmethod
     def from_quality_and_number(quality: str, number: int) -> 'Interval':
         """
@@ -223,10 +223,10 @@ class Interval:
             1: 0, 2: 2, 3: 4, 4: 5, 5: 7, 6: 9, 7: 11,
             8: 12, 9: 14, 10: 16, 11: 17, 12: 19, 13: 21, 14: 23, 15: 24
         }
-        
+
         quality = quality.upper()
         base = base_semitones.get(number, 0)
-        
+
         # Adjust for quality
         if quality == 'P':
             return Interval(base)
@@ -242,7 +242,7 @@ class Interval:
             return Interval(base + 1 if number in [1, 4, 5, 8] else base + 2)
         else:
             return Interval(base)
-    
+
     def invert(self) -> 'Interval':
         """
         Get the inverted interval.
@@ -256,7 +256,7 @@ class Interval:
         # Inversion formula: 12 - semitones
         inverted_semitones = 12 - self.simple_semitones
         return Interval(inverted_semitones + (self.octaves * 12))
-    
+
     def transpose(self, semitones: int) -> 'Interval':
         """
         Transpose the interval by a given number of semitones.
@@ -271,43 +271,43 @@ class Interval:
         if new_semitones < 0:
             new_semitones = 0
         return Interval(new_semitones)
-    
+
     def __str__(self) -> str:
         """String representation of the interval."""
         return self.name
-    
+
     def __repr__(self) -> str:
         """Detailed string representation."""
         return f"Interval(semitones={self._semitones}, quality={self._quality.value})"
-    
+
     def __eq__(self, other) -> bool:
         """Check equality based on semitones."""
         if isinstance(other, Interval):
             return self._semitones == other._semitones
         return False
-    
+
     def __hash__(self) -> int:
         """Hash based on semitones."""
         return hash(self._semitones)
-    
+
     def __lt__(self, other) -> bool:
         """Compare intervals by semitones."""
         if isinstance(other, Interval):
             return self._semitones < other._semitones
         return NotImplemented
-    
+
     def __add__(self, other: int) -> 'Interval':
         """Add semitones to interval."""
         if isinstance(other, int):
             return Interval(self._semitones + other)
         return NotImplemented
-    
+
     def __sub__(self, other: int) -> 'Interval':
         """Subtract semitones from interval."""
         if isinstance(other, int):
             return Interval(max(0, self._semitones - other))
         return NotImplemented
-    
+
     def __mul__(self, other: int) -> 'Interval':
         """Multiply interval (for compound intervals)."""
         if isinstance(other, int):
@@ -333,28 +333,28 @@ def interval_to_semitones(interval_name: str) -> int:
         Number of semitones
     """
     interval_name = interval_name.lower().strip()
-    
+
     # Try direct lookup
     for semitones, (name, short) in Interval.INTERVAL_NAMES.items():
         if interval_name == name or interval_name == short:
             return semitones
-    
+
     for semitones, (name, short) in Interval.EXTENDED_INTERVALS.items():
         if interval_name == name or interval_name == short:
             return semitones
-    
+
     # Try parsing quality + number
     parts = interval_name.split()
     if len(parts) >= 2:
         quality = parts[0]
         number = parts[-1]
-        
+
         # Extract number
         try:
             num = int(''.join(c for c in number if c.isdigit()))
             return Interval.from_quality_and_number(quality, num).semitones
         except:
             pass
-    
+
     raise ValueError(f"Unknown interval name: {interval_name}")
 

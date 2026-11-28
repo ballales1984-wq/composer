@@ -5,14 +5,14 @@ This module provides an interactive interface for building
 and exploring musical chords.
 """
 
+from typing import Optional
+
 import customtkinter as ctk
-from typing import List, Optional
-import sys
-import os
+
+from ..core.chords import ChordBuilder as ChordBuilderCore
 
 # Import modules
 from ..models.chord import Chord
-from ..core.chords import ChordBuilder as ChordBuilderCore
 from ..utils.audio import play_chord
 from ..utils.preset_manager import get_preset_manager
 

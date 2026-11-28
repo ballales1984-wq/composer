@@ -4,14 +4,12 @@ Standalone Music Theory Engine Application
 No complex imports, everything in one file for easy execution.
 """
 
-import sys
-import os
-import tkinter as tk
-import customtkinter as ctk
-from tkinter import messagebox
+import threading
 import time
 import winsound  # Windows audio fallback
-import threading
+from tkinter import messagebox
+
+import customtkinter as ctk
 
 # MIDI support
 try:
@@ -1078,7 +1076,7 @@ class MusicTheoryApp(ctk.CTk):
         self.metronome_bpm = 120
         self.metronome_thread = None
         self.tap_times = []
-        
+
         # Scale position tracking
         self.current_scale_position = 0
 
@@ -2206,7 +2204,7 @@ class MusicTheoryApp(ctk.CTk):
 
             return "\n".join(result_lines)
 
-        except Exception as e:
+        except Exception:
             # Fallback to simple display
             notes_str = " ".join(notes)
             return f"Notes: {notes_str}\nIntervals: Could not determine intervals"
@@ -3147,8 +3145,8 @@ class MusicTheoryApp(ctk.CTk):
 
     def save_preset(self):
         """Save current configuration as preset"""
-        import tkinter.simpledialog as simpledialog
         import tkinter.messagebox as messagebox
+        import tkinter.simpledialog as simpledialog
 
         # Ask for preset name
         name = simpledialog.askstring("Save Preset", "Enter preset name:")

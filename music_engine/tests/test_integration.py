@@ -1,15 +1,10 @@
 """
 Integration tests for the Music Theory Engine.
 """
-import sys
-import os
-from pathlib import Path
-
-# Add parent directory to path
-sys.path.insert(0, str(Path(__file__).parent.parent))
 
 import pytest
-from music_engine.exceptions import InvalidNoteError, InvalidScaleError, InvalidChordError
+
+from music_engine.exceptions import InvalidNoteError
 
 
 class TestIntegration:
@@ -30,9 +25,9 @@ class TestIntegration:
 
     def test_core_module_integration(self):
         """Test integration between core modules."""
+        from models.arpeggio import Arpeggio
         from models.chord import Chord
         from models.scale import Scale
-        from models.arpeggio import Arpeggio
 
         # Create a scale
         c_major = Scale('C', 'major')
@@ -66,8 +61,8 @@ class TestIntegration:
 
     def test_model_integration(self):
         """Test integration between different models."""
-        from models.note import Note
         from models.chord import Chord
+        from models.note import Note
         from models.scale import Scale
 
         # Create related musical objects
@@ -96,8 +91,8 @@ class TestIntegration:
     def test_full_workflow(self):
         """Test a complete music theory workflow."""
         from models.chord import Chord
-        from models.scale import Scale
         from models.progression import Progression
+        from models.scale import Scale
 
         # 1. Create a key/scale
         c_major = Scale('C', 'major')

@@ -5,17 +5,9 @@ Provides genre-specific rules for chord/scale suggestions and adaptations.
 Includes Jazz, Pop, Rock, and Blues rules.
 """
 
-import sys
-import os
-from typing import Dict, List, Optional, Union
+from typing import Dict, List
 
-# Add parent directory to path
-parent_dir = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-if parent_dir not in sys.path:
-    sys.path.insert(0, parent_dir)
-
-from models import Note, Chord, Scale, Progression
-from core.harmony import HarmonyEngine
+from music_engine.models import Chord, Progression, Scale
 
 
 class GenreRules:
@@ -27,18 +19,18 @@ class GenreRules:
     - preferred_chords: List of preferred chord qualities
     - common_progressions: Common chord progressions
     """
-    
+
     def __init__(self):
         self.preferred_scales = []
         self.preferred_chords = []
         self.common_progressions = []
         self.name = "generic"
-    
+
     def filter_scales(self, scales: List[Dict]) -> List[Dict]:
         """Filter scales based on genre preferences."""
         if not self.preferred_scales:
             return scales
-        
+
         filtered = []
         for scale in scales:
             scale_type = scale.get('type', '')
@@ -47,7 +39,7 @@ class GenreRules:
                 scale_copy = scale.copy()
                 scale_copy['priority'] = 1
                 filtered.append(scale_copy)
-        
+
         # Add remaining scales with lower priority
         for scale in scales:
             scale_type = scale.get('type', '')
@@ -55,17 +47,17 @@ class GenreRules:
                 scale_copy = scale.copy()
                 scale_copy['priority'] = 0
                 filtered.append(scale_copy)
-        
+
         # Sort by priority
         filtered.sort(key=lambda x: x.get('priority', 0), reverse=True)
-        
+
         return filtered
-    
+
     def filter_chords(self, chords: List[Dict]) -> List[Dict]:
         """Filter chords based on genre preferences."""
         if not self.preferred_chords:
             return chords
-        
+
         filtered = []
         for chord in chords:
             quality = chord.get('quality', '')
@@ -73,7 +65,7 @@ class GenreRules:
                 chord_copy = chord.copy()
                 chord_copy['priority'] = 1
                 filtered.append(chord_copy)
-        
+
         # Add remaining chords
         for chord in chords:
             quality = chord.get('quality', '')
@@ -81,27 +73,27 @@ class GenreRules:
                 chord_copy = chord.copy()
                 chord_copy['priority'] = 0
                 filtered.append(chord_copy)
-        
+
         filtered.sort(key=lambda x: x.get('priority', 0), reverse=True)
-        
+
         return filtered
-    
+
     def filter_progressions(self, progressions: List[List[str]]) -> List[List[str]]:
         """Filter progressions based on genre preferences."""
         return progressions
-    
+
     def get_progressions_for_scale(self, scale: Scale) -> List[str]:
         """Get common progressions for a scale."""
         return self.common_progressions[:5] if self.common_progressions else []
-    
+
     def get_scale_tips(self, scale: Scale) -> List[str]:
         """Get genre-specific tips for playing a scale."""
         return []
-    
+
     def get_chord_recommendations(self, chord: Chord) -> Dict:
         """Get genre-specific recommendations for a chord."""
         return {}
-    
+
     def analyze_progression(self, progression: Progression) -> Dict:
         """Analyze how well a progression fits the genre."""
         return {
@@ -121,11 +113,11 @@ class JazzRules(GenreRules):
     - Modal interchange
     - Bebop scales
     """
-    
+
     def __init__(self):
         super().__init__()
         self.name = "jazz"
-        
+
         # Preferred scales for jazz
         self.preferred_scales = [
             'major',
@@ -138,7 +130,7 @@ class JazzRules(GenreRules):
             'pentatonic_minor',
             'blues_minor',
         ]
-        
+
         # Preferred chord qualities
         self.preferred_chords = [
             'maj7',
@@ -151,7 +143,7 @@ class JazzRules(GenreRules):
             'dom9',
             'dom13',
         ]
-        
+
         # Common jazz progressions
         self.common_progressions = [
             'Cmaj7 → Dm7 → G7 → Cmaj7',
@@ -160,11 +152,11 @@ class JazzRules(GenreRules):
             'Cmaj7 → Am7 → Dm7 → G7',
             'Fmaj7 → Bdim → Em7 → A7 → Dm7 → G7',
         ]
-    
+
     def get_scale_tips(self, scale: Scale) -> List[str]:
         """Get jazz-specific scale tips."""
         scale_type = scale.scale_type
-        
+
         tips = {
             'major': [
                 "Use the major scale over major 7th chords",
@@ -192,13 +184,13 @@ class JazzRules(GenreRules):
                 "Try modal interchange with harmonic minor",
             ],
         }
-        
+
         return tips.get(scale_type, ["Practice improvisation over this scale"])
-    
+
     def get_chord_recommendations(self, chord: Chord) -> Dict:
         """Get jazz-specific chord recommendations."""
         quality = chord.quality
-        
+
         recommendations = {
             'maj7': [
                 "Try extending to maj9 or maj13",
@@ -220,36 +212,36 @@ class JazzRules(GenreRules):
                 "Practice over m7b5 chords in minor keys",
             ],
         }
-        
+
         return {
             'extensions': recommendations.get(quality, []),
             'substitutions': ['Tritone substitute', 'Diminished substitute'],
             'voice_leading': 'Aim for smooth voice leading',
         }
-    
+
     def analyze_progression(self, progression: Progression) -> Dict:
         """Analyze how well a progression fits jazz."""
         chords = [c.name for c in progression.chords]
         chord_str = ' '.join(chords)
-        
+
         score = 50
         notes = []
-        
+
         # Check for ii-V-I
         if 'Dm7' in chord_str and 'G7' in chord_str:
             score += 20
             notes.append("Classic ii-V-I pattern")
-        
+
         # Check for turnarounds
         if any(t in chord_str for t in ['Cmaj7 → Am7', 'Dm7 → G7']):
             score += 15
             notes.append("Jazz turnaround detected")
-        
+
         # Check for extended chords
         if any('7' in c or '9' in c for c in chords):
             score += 10
             notes.append("Good use of extended harmonies")
-        
+
         return {
             'fit_score': min(100, score),
             'notes': notes,
@@ -267,11 +259,11 @@ class PopRules(GenreRules):
     - I-V-vi-IV progression
     - Power chords in rock-influenced pop
     """
-    
+
     def __init__(self):
         super().__init__()
         self.name = "pop"
-        
+
         # Preferred scales
         self.preferred_scales = [
             'major',
@@ -279,7 +271,7 @@ class PopRules(GenreRules):
             'pentatonic_major',
             'pentatonic_minor',
         ]
-        
+
         # Preferred chords
         self.preferred_chords = [
             'maj',
@@ -288,7 +280,7 @@ class PopRules(GenreRules):
             'maj7',
             'min7',
         ]
-        
+
         # Common pop progressions
         self.common_progressions = [
             'C → G → Am → F',
@@ -297,7 +289,7 @@ class PopRules(GenreRules):
             'C → Am → F → G',
             'I → V → vi → IV',
         ]
-    
+
     def get_scale_tips(self, scale: Scale) -> List[str]:
         """Get pop-specific scale tips."""
         return [
@@ -305,7 +297,7 @@ class PopRules(GenreRules):
             "Focus on melody over complex lines",
             "Use pentatonic scales for easier melodies",
         ]
-    
+
     def get_chord_recommendations(self, chord: Chord) -> Dict:
         """Get pop-specific chord recommendations."""
         return {
@@ -313,24 +305,24 @@ class PopRules(GenreRules):
             'voicings': 'Use root position voicings',
             'movement': 'Prefer root movement by 4th or 5th',
         }
-    
+
     def analyze_progression(self, progression: Progression) -> Dict:
         """Analyze how well a progression fits pop."""
         chords = [c.name for c in progression.chords]
-        
+
         score = 50
         notes = []
-        
+
         # Check for I-V-vi-IV
         if len(chords) >= 4:
             score += 25
             notes.append("Classic pop progression (I-V-vi-IV)")
-        
+
         # Check for simple progressions
         if len(chords) <= 4:
             score += 15
             notes.append("Short, memorable progression")
-        
+
         return {
             'fit_score': min(100, score),
             'notes': notes,
@@ -348,11 +340,11 @@ class RockRules(GenreRules):
     - Pentatonic scales
     - Blue notes
     """
-    
+
     def __init__(self):
         super().__init__()
         self.name = "rock"
-        
+
         # Preferred scales
         self.preferred_scales = [
             'minor_natural',
@@ -361,7 +353,7 @@ class RockRules(GenreRules):
             'blues_minor',
             'mixolydian',
         ]
-        
+
         # Preferred chords
         self.preferred_chords = [
             'maj',
@@ -370,7 +362,7 @@ class RockRules(GenreRules):
             '5',  # Power chord
             'sus4',
         ]
-        
+
         # Common rock progressions
         self.common_progressions = [
             'E → A → B → E',
@@ -379,11 +371,11 @@ class RockRules(GenreRules):
             'i → VII → VI → V',
             'Power chord riff patterns',
         ]
-    
+
     def get_scale_tips(self, scale: Scale) -> List[str]:
         """Get rock-specific scale tips."""
         scale_type = scale.scale_type
-        
+
         tips = {
             'pentatonic_minor': [
                 "The go-to scale for rock guitar",
@@ -401,9 +393,9 @@ class RockRules(GenreRules):
                 "Try the b7 for a darker feel",
             ],
         }
-        
+
         return tips.get(scale_type, ["Practice power chords and palm muting"])
-    
+
     def get_chord_recommendations(self, chord: Chord) -> Dict:
         """Get rock-specific chord recommendations."""
         return {
@@ -411,24 +403,24 @@ class RockRules(GenreRules):
             'effects': 'Use overdrive and distortion',
             'movement': 'Use chromatic runs between chords',
         }
-    
+
     def analyze_progression(self, progression: Progression) -> Dict:
         """Analyze how well a progression fits rock."""
         chords = [c.name for c in progression.chords]
-        
+
         score = 50
         notes = []
-        
+
         # Check for power chord compatible
         if any(c.endswith('5') or c.endswith('sus4') for c in chords):
             score += 20
             notes.append("Power chord compatible")
-        
+
         # Check for minor key
         if any('m' in c and 'm7' not in c for c in chords):
             score += 15
             notes.append("Minor key rock progression")
-        
+
         return {
             'fit_score': min(100, score),
             'notes': notes,
@@ -446,11 +438,11 @@ class BluesRules(GenreRules):
     - Blues scale
     - Pentatonic minor
     """
-    
+
     def __init__(self):
         super().__init__()
         self.name = "blues"
-        
+
         # Preferred scales
         self.preferred_scales = [
             'pentatonic_minor',
@@ -458,14 +450,14 @@ class BluesRules(GenreRules):
             'minor_natural',
             'mixolydian',
         ]
-        
+
         # Preferred chords
         self.preferred_chords = [
             'dom7',
             'maj7',
             'min7',
         ]
-        
+
         # Common blues progressions
         self.common_progressions = [
             '12-bar blues: I7 → IV7 → I7 → V7 → IV7 → I7',
@@ -473,7 +465,7 @@ class BluesRules(GenreRules):
             'Minor blues',
             'Jazz blues',
         ]
-    
+
     def get_scale_tips(self, scale: Scale) -> List[str]:
         """Get blues-specific scale tips."""
         return [
@@ -482,7 +474,7 @@ class BluesRules(GenreRules):
             "Try bending the b3rd and b7th",
             "Use the pentatonic minor scale",
         ]
-    
+
     def get_chord_recommendations(self, chord: Chord) -> Dict:
         """Get blues-specific chord recommendations."""
         return {
@@ -490,24 +482,24 @@ class BluesRules(GenreRules):
             'movement': 'Try the shuffle rhythm pattern',
             'turnarounds': 'Learn classic 12-bar blues endings',
         }
-    
+
     def analyze_progression(self, progression: Progression) -> Dict:
         """Analyze how well a progression fits blues."""
         chords = [c.name for c in progression.chords]
-        
+
         score = 50
         notes = []
-        
+
         # Check for 12-bar structure
         if len(chords) >= 12:
             score += 30
             notes.append("12-bar blues structure detected")
-        
+
         # Check for dominant 7th
         if all('7' in c for c in chords):
             score += 15
             notes.append("All dominant 7th - classic blues")
-        
+
         return {
             'fit_score': min(100, score),
             'notes': notes,
@@ -524,7 +516,7 @@ class GenreDetector:
     - Scale types
     - Progression patterns
     """
-    
+
     # Genre keywords for detection
     GENRE_KEYWORDS = {
         'jazz': ['jazz', 'bebop', 'swing', 'cool', 'fusion', 'modal'],
@@ -532,7 +524,7 @@ class GenreDetector:
         'rock': ['rock', 'metal', 'punk', 'grunge', 'alternative'],
         'blues': ['blues', 'rhythm and blues', 'r&b', 'blue'],
     }
-    
+
     # Chord patterns for genre detection
     GENRE_PATTERNS = {
         'jazz': ['maj7', 'min7', 'dom7', 'm7b5', 'dim7'],
@@ -540,7 +532,7 @@ class GenreDetector:
         'rock': ['5', 'sus4', 'power'],
         'blues': ['7', 'dom7'],
     }
-    
+
     def detect_from_input(self, input_str: str) -> str:
         """
         Detect genre from input string.
@@ -552,22 +544,22 @@ class GenreDetector:
             Detected genre or 'jazz' as default
         """
         input_lower = input_str.lower()
-        
+
         # Check keywords
         for genre, keywords in self.GENRE_KEYWORDS.items():
             for keyword in keywords:
                 if keyword in input_lower:
                     return genre
-        
+
         # Check chord patterns
         for genre, patterns in self.GENRE_PATTERNS.items():
             for pattern in patterns:
                 if pattern in input_str:
                     return genre
-        
+
         # Default to jazz (most versatile)
         return 'jazz'
-    
+
     def detect_from_progression(self, progression: Progression) -> str:
         """
         Detect genre from a chord progression.
@@ -580,19 +572,19 @@ class GenreDetector:
         """
         chords = [c.name for c in progression.chords]
         chord_str = ' '.join(chords)
-        
+
         # Check for blues
         if len(chords) >= 12:
             return 'blues'
-        
+
         # Check for rock/pop (simple triads)
         if all('7' not in c for c in chords):
             return 'pop'
-        
+
         # Check for jazz (extended chords)
         if any(p in chord_str for p in ['maj7', 'min7', 'm7b5']):
             return 'jazz'
-        
+
         # Default
         return 'pop'
 
@@ -606,7 +598,7 @@ def get_genre_rules(genre: str) -> GenreRules:
         'rock': RockRules,
         'blues': BluesRules,
     }
-    
+
     return rules_map.get(genre, JazzRules)()
 
 

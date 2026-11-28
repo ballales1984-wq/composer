@@ -4,14 +4,10 @@ Scales API Blueprint
 REST API endpoints for scale operations.
 """
 
-import sys
-import os
-sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-
 from flask import Blueprint, jsonify, request
 from music_engine.models import Scale, Note
 
-bp = Blueprint('scales - scales_fixed.py:14', __name__, url_prefix='/api/scales')
+bp = Blueprint('scales_fixed', __name__, url_prefix='/api/scales')
 
 
 @bp.route('', methods=['GET'])

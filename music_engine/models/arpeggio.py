@@ -5,9 +5,10 @@ This module defines the Arpeggio class, which represents musical arpeggios
 with different directions and patterns.
 """
 
-from typing import List, Optional, Union
-from .note import Note
+from typing import List, Union
+
 from .chord import Chord
+from .note import Note
 from .scale import Scale
 
 

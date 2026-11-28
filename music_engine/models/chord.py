@@ -5,9 +5,11 @@ This module defines the Chord class, which represents musical chords
 with their root note, quality, and component notes.
 """
 
-from typing import List, Optional, Union, Dict, Tuple
+from typing import List, Optional, Tuple, Union
+
+from music_engine.exceptions import InvalidChordError, InvalidNoteError, InvalidQualityError
+
 from .note import Note
-from music_engine.exceptions import InvalidChordError, InvalidQualityError, InvalidNoteError
 
 # Constants (copied to avoid circular imports)
 CHORD_INTERVALS = {
@@ -129,9 +131,9 @@ class Chord:
             self._root = Note(root) if not isinstance(root, Note) else root
         except Exception as e:
             raise InvalidNoteError(f"Invalid root note: {root}", details={'root': str(root), 'error': str(e)})
-        
+
         self._quality = quality.lower()
-        
+
         # Apply quality aliases
         if self._quality in self.QUALITY_ALIASES:
             self._quality = self.QUALITY_ALIASES[self._quality]
@@ -139,7 +141,7 @@ class Chord:
         # Support for custom intervals (thread-safe alternative to modifying global dict)
         if custom_intervals is not None:
             if not custom_intervals or custom_intervals[0] != 0:
-                raise InvalidChordError("Custom intervals must start with 0 (root)", 
+                raise InvalidChordError("Custom intervals must start with 0 (root)",
                                         details={'custom_intervals': custom_intervals})
             # Validate intervals
             for i, interval in enumerate(custom_intervals):
@@ -162,7 +164,7 @@ class Chord:
                 raise InvalidNoteError(f"Invalid bass note: {bass}", details={'bass': str(bass), 'error': str(e)})
         else:
             self._bass = None
-            
+
         self._notes = self._generate_notes()
 
     @property
@@ -469,7 +471,7 @@ class Chord:
         return iter(self._notes)
 
     # ==================== Conversion Methods ====================
-    
+
     def to_music21(self):
         """
         Convert this Chord to a music21 chord.
@@ -482,7 +484,7 @@ class Chord:
         """
         from music_engine.integrations.music21_adapter import chord_to_music21
         return chord_to_music21(self)
-    
+
     @classmethod
     def from_music21(cls, m21_chord, quality: str = None):
         """
@@ -497,7 +499,7 @@ class Chord:
         """
         from music_engine.integrations.music21_adapter import music21_to_chord
         return music21_to_chord(m21_chord, quality)
-    
+
     def to_mingus(self):
         """
         Convert this Chord to a mingus Chord.
@@ -510,7 +512,7 @@ class Chord:
         """
         from music_engine.integrations.mingus_adapter import chord_to_mingus
         return chord_to_mingus(self)
-    
+
     @classmethod
     def from_mingus(cls, mingus_chord, root_note = None):
         """

@@ -6,9 +6,10 @@ for all musical input types.
 """
 
 import re
-from typing import Union, Tuple, Optional, List
-from utils.logging_config import get_logger
+from typing import List, Tuple, Union
+
 from models.note import Note
+from utils.logging_config import get_logger
 
 logger = get_logger(__name__)
 

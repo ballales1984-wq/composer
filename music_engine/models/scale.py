@@ -5,9 +5,11 @@ This module defines the Scale class, which represents musical scales
 with their intervals and note sequences.
 """
 
-from typing import List, Optional, Union, Dict
+from typing import List, Optional, Union
+
+from music_engine.exceptions import InvalidNoteError, InvalidScaleError
+
 from .note import Note
-from music_engine.exceptions import InvalidScaleError, InvalidNoteError
 
 # Constants (copied to avoid circular imports)
 SCALE_INTERVALS = {
@@ -99,7 +101,7 @@ class Scale:
             self._root = Note(root) if not isinstance(root, Note) else root
         except Exception as e:
             raise InvalidNoteError(f"Invalid root note: {root}", details={'root': str(root), 'error': str(e)})
-        
+
         self._scale_type = scale_type.lower()
 
         # Support for custom intervals (thread-safe alternative to modifying global dict)
@@ -372,7 +374,7 @@ class Scale:
         return iter(self._notes)
 
     # ==================== Conversion Methods ====================
-    
+
     def to_music21(self):
         """
         Convert this Scale to a music21 scale.
@@ -385,7 +387,7 @@ class Scale:
         """
         from music_engine.integrations.music21_adapter import scale_to_music21
         return scale_to_music21(self)
-    
+
     @classmethod
     def from_music21(cls, m21_scale, scale_type: str = 'major'):
         """
@@ -400,7 +402,7 @@ class Scale:
         """
         from music_engine.integrations.music21_adapter import music21_to_scale
         return music21_to_scale(m21_scale, scale_type)
-    
+
     def to_mingus(self):
         """
         Convert this Scale to a mingus scale representation.
@@ -413,7 +415,7 @@ class Scale:
         """
         from music_engine.integrations.mingus_adapter import scale_to_mingus
         return scale_to_mingus(self)
-    
+
     @classmethod
     def from_mingus(cls, mingus_scale, scale_type: str = 'major'):
         """

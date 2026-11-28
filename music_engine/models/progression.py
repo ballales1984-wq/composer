@@ -5,10 +5,12 @@ This module defines the Progression class, which represents musical chord
 progressions and their harmonic analysis.
 """
 
-from typing import List, Optional, Union, Set, Dict
-from .note import Note
+from typing import Dict, List, Optional, Set, Union
+
+from music_engine.exceptions import InvalidProgressionError
+
 from .chord import Chord
-from music_engine.exceptions import InvalidProgressionError, InvalidChordError
+from .note import Note
 
 
 class Progression:
@@ -41,9 +43,9 @@ class Progression:
             InvalidChordError: If any chord cannot be created
         """
         if not chords:
-            raise InvalidProgressionError("Chords list cannot be empty", 
+            raise InvalidProgressionError("Chords list cannot be empty",
                                         details={'chords': chords})
-        
+
         self._chords = []
         for chord in chords:
             if isinstance(chord, str):
@@ -357,7 +359,7 @@ class Progression:
         return iter(self._chords)
 
     # ==================== Conversion Methods ====================
-    
+
     def to_music21(self):
         """
         Convert this Progression to a music21 stream.
@@ -370,7 +372,7 @@ class Progression:
         """
         from music_engine.integrations.music21_adapter import progression_to_music21_stream
         return progression_to_music21_stream(self)
-    
+
     @classmethod
     def from_music21(cls, m21_stream):
         """
@@ -384,7 +386,7 @@ class Progression:
         """
         from music_engine.integrations.music21_adapter import stream_to_progression
         return stream_to_progression(m21_stream)
-    
+
     def to_mingus(self):
         """
         Convert this Progression to a mingus Progressions.
@@ -397,7 +399,7 @@ class Progression:
         """
         from music_engine.integrations.mingus_adapter import progression_to_mingus
         return progression_to_mingus(self)
-    
+
     @classmethod
     def from_mingus(cls, mingus_progression, key: str = 'C'):
         """
@@ -412,7 +414,7 @@ class Progression:
         """
         from music_engine.integrations.mingus_adapter import mingus_to_progression
         return mingus_to_progression(mingus_progression, key)
-    
+
     def to_roman_numerals(self) -> List[str]:
         """
         Convert progression to Roman numeral notation.
@@ -422,7 +424,7 @@ class Progression:
         """
         from music_engine.integrations.mingus_adapter import chords_to_roman_numerals
         return chords_to_roman_numerals(self._chords, self._key.name if self._key else 'C')
-    
+
     @classmethod
     def from_roman_numerals(cls, roman_numerals: List[str], key: str = 'C'):
         """

@@ -6,8 +6,8 @@ This file demonstrates the fundamental features of the music engine
 for guitarists and musicians.
 """
 
-from ..core import notes, scales, chords, arpeggios, progressions
-from ..models import Note, Chord, Scale, Arpeggio, Progression
+from ..core import arpeggios, chords, notes, progressions, scales
+from ..models import Note
 
 
 def demo_notes():

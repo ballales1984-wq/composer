@@ -6,7 +6,7 @@ This script properly sets up the Python path and launches the GUI application.
 """
 
 import sys
-import os
+
 
 def main():
     """Launch the Music Theory Engine GUI."""

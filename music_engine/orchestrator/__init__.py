@@ -6,14 +6,14 @@ providing high-level interfaces for chord/scale suggestions,
 progression expansion, and genre-specific rules.
 """
 
-from .controller import InputController, OutputFormatter, Coordinator
-from .solver import ScaleSolver, ChordSolver, ConflictResolver
-from .expansion import ProgressionExpander, ContinuationGenerator, SubstitutionHandler
-from .genre_rules import GenreDetector, JazzRules, PopRules, RockRules, BluesRules
+from .controller import Coordinator, InputController, OutputFormatter
+from .expansion import ContinuationGenerator, ProgressionExpander, SubstitutionHandler
+from .genre_rules import BluesRules, GenreDetector, JazzRules, PopRules, RockRules
+from .solver import ChordSolver, ConflictResolver, ScaleSolver
 
 __all__ = [
     'InputController',
-    'OutputFormatter', 
+    'OutputFormatter',
     'Coordinator',
     'ScaleSolver',
     'ChordSolver',

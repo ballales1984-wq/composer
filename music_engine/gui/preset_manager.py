@@ -5,14 +5,12 @@ This module provides an interface for managing presets
 (save/load configurations) for the Music Theory Engine.
 """
 
-import customtkinter as ctk
 from tkinter import messagebox
-from typing import List, Dict, Any, Optional, Callable
-import sys
-import os
+
+import customtkinter as ctk
 
 # Import modules
-from ..utils.preset_manager import get_preset_manager, PresetManager
+from ..utils.preset_manager import get_preset_manager
 
 
 class PresetManagerGUI(ctk.CTkFrame):

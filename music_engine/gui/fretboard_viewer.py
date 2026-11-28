@@ -5,14 +5,12 @@ This module provides a visual representation of the guitar fretboard
 showing notes, scales, chords, and arpeggios.
 """
 
+from typing import List, Optional, Tuple
+
 import customtkinter as ctk
-from tkinter import Canvas
-from typing import List, Dict, Optional, Tuple, Set
-import sys
-import os
 
 # Import modules
-from ..models.fretboard import GuitarFretboard, FretboardPosition, FretboardCanvas
+from ..models.fretboard import GuitarFretboard
 from ..models.note import Note
 
 

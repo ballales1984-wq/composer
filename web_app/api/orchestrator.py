@@ -5,10 +5,6 @@ API endpoints for the orchestrator module.
 Provides suggestions, expansions, and genre-specific rules.
 """
 
-import sys
-import os
-sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))))
-
 from flask import Blueprint, jsonify, request
 from music_engine.orchestrator import (
     Coordinator, InputController, OutputFormatter,

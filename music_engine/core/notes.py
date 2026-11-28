@@ -6,22 +6,9 @@ including chromatic scale generation, note conversion, and
 music theory operations on notes.
 """
 
-from typing import List, Union, Optional
+from typing import List, Union
 
-# Import with proper path handling
-import sys
-import os
-
-# Ensure parent directory is in path
-parent_dir = os.path.dirname(os.path.dirname(__file__))
-if parent_dir not in sys.path:
-    sys.path.insert(0, parent_dir)
-
-from models.note import Note
-from utils.constants import (
-    NATURAL_NOTES, NOTE_TO_SEMITONE, SEMITONE_TO_NOTES,
-    ENHARMONIC_EQUIVALENTS
-)
+from music_engine.models.note import Note
 
 
 class NoteSystem:

@@ -5,7 +5,8 @@ This module provides classes and functions for representing
 and calculating note positions on a guitar fretboard.
 """
 
-from typing import List, Dict, Optional, Tuple, Set
+from typing import Dict, List, Optional, Tuple
+
 from .note import Note
 
 

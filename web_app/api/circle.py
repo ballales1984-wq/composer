@@ -2,9 +2,6 @@
 Circle of Fifths API Blueprint
 REST API endpoints for circle of fifths operations.
 """
-import sys
-import os
-sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 from flask import Blueprint, jsonify, request
 from music_engine.models import Note, Chord, Scale

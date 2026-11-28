@@ -5,10 +5,9 @@ This module provides an interactive piano keyboard interface
 for selecting musical notes visually.
 """
 
+from typing import Callable, Optional
+
 import customtkinter as ctk
-from typing import List, Optional, Callable
-import sys
-import os
 
 # Import modules
 from ..models.note import Note

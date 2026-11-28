@@ -9,8 +9,8 @@ but core does NOT depend on this module.
 """
 
 import math
-from typing import List, Optional, Tuple, Union
 from enum import Enum
+from typing import List
 
 import numpy as np
 
@@ -42,15 +42,15 @@ class Envelope:
         sustain: Sustain level (0.0 to 1.0)
         release: Release time in seconds
     """
-    
-    def __init__(self, attack: float = 0.01, decay: float = 0.1, 
+
+    def __init__(self, attack: float = 0.01, decay: float = 0.1,
                  sustain: float = 0.7, release: float = 0.3):
         self.attack = attack
         self.decay = decay
         self.sustain = sustain
         self.release = release
-    
-    def apply(self, samples: np.ndarray, sample_rate: int, 
+
+    def apply(self, samples: np.ndarray, sample_rate: int,
               duration: float) -> np.ndarray:
         """
         Apply ADSR envelope to audio samples.
@@ -67,32 +67,32 @@ class Envelope:
         attack_samples = int(self.attack * sample_rate)
         decay_samples = int(self.decay * sample_rate)
         release_samples = int(self.release * sample_rate)
-        
+
         # Ensure we have enough samples
         if n_samples < attack_samples + decay_samples + release_samples:
             return samples  # Too short for envelope
-        
+
         # Create envelope
         envelope = np.ones(n_samples)
-        
+
         # Attack phase (0 -> 1)
         if attack_samples > 0:
             envelope[:attack_samples] = np.linspace(0, 1, attack_samples)
-        
+
         # Decay phase (1 -> sustain)
         if decay_samples > 0:
             decay_end = attack_samples + decay_samples
             envelope[attack_samples:decay_end] = np.linspace(1, self.sustain, decay_samples)
-        
+
         # Sustain phase (constant at sustain level)
         sustain_start = attack_samples + decay_samples
         sustain_end = n_samples - release_samples
         envelope[sustain_start:sustain_end] = self.sustain
-        
+
         # Release phase (sustain -> 0)
         if release_samples > 0:
             envelope[-release_samples:] = np.linspace(self.sustain, 0, release_samples)
-        
+
         return samples * envelope
 
 
@@ -106,14 +106,14 @@ class Synthesizer:
     - ADSR envelope application
     - Multi-voice synthesis
     """
-    
+
     # Standard concert pitch A4 = 440 Hz
     A4_FREQUENCY = 440.0
     A4_MIDI = 69
-    
+
     # Sample rate for audio synthesis
     DEFAULT_SAMPLE_RATE = 44100
-    
+
     def __init__(self, sample_rate: int = DEFAULT_SAMPLE_RATE):
         """
         Initialize the synthesizer.
@@ -123,7 +123,7 @@ class Synthesizer:
         """
         self.sample_rate = sample_rate
         self.envelope = Envelope()
-    
+
     def note_to_frequency(self, note: 'Note') -> float:
         """
         Convert a Note to its frequency in Hz.
@@ -136,7 +136,7 @@ class Synthesizer:
         """
         # Use the Note's built-in frequency property
         return note.frequency
-    
+
     def midi_to_frequency(self, midi_number: int) -> float:
         """
         Convert MIDI note number to frequency.
@@ -148,7 +148,7 @@ class Synthesizer:
             Frequency in Hz
         """
         return self.A4_FREQUENCY * (2 ** ((midi_number - self.A4_MIDI) / 12))
-    
+
     def frequency_to_midi(self, frequency: float) -> int:
         """
         Convert frequency to MIDI note number.
@@ -160,7 +160,7 @@ class Synthesizer:
             MIDI note number (0-127)
         """
         return int(round(12 * math.log2(frequency / self.A4_FREQUENCY) + self.A4_MIDI))
-    
+
     def generate_waveform(self, frequency: float, duration: float,
                          waveform: WaveformType = WaveformType.SINE,
                          amplitude: float = 0.5) -> np.ndarray:
@@ -178,10 +178,10 @@ class Synthesizer:
         """
         if not NUMPY_AVAILABLE:
             return np.array([])  # Return empty if numpy not available
-        
+
         n_samples = int(self.sample_rate * duration)
         t = np.linspace(0, duration, n_samples, False)
-        
+
         if waveform == WaveformType.SINE:
             wave = amplitude * np.sin(2 * np.pi * frequency * t)
         elif waveform == WaveformType.SQUARE:
@@ -196,12 +196,12 @@ class Synthesizer:
             wave = amplitude * np.sign(np.sin(2 * np.pi * frequency * t) - (1 - 2 * duty_cycle))
         else:
             wave = amplitude * np.sin(2 * np.pi * frequency * t)
-        
+
         # Apply envelope
         wave = self.envelope.apply(wave, self.sample_rate, duration)
-        
+
         return wave
-    
+
     def generate_note(self, note: 'Note', duration: float,
                      waveform: WaveformType = WaveformType.SINE,
                      amplitude: float = 0.5) -> np.ndarray:
@@ -219,7 +219,7 @@ class Synthesizer:
         """
         frequency = self.note_to_frequency(note)
         return self.generate_waveform(frequency, duration, waveform, amplitude)
-    
+
     def generate_chord(self, notes: List['Note'], duration: float,
                       waveform: WaveformType = WaveformType.SINE,
                       amplitude: float = 0.3) -> np.ndarray:
@@ -237,10 +237,10 @@ class Synthesizer:
         """
         if not notes:
             return np.array([])
-        
+
         # Reduce amplitude for chords to avoid clipping
         note_amplitude = amplitude / len(notes)
-        
+
         # Generate waveform for each note and combine
         combined = None
         for note in notes:
@@ -249,13 +249,13 @@ class Synthesizer:
                 combined = wave
             else:
                 combined += wave
-        
+
         # Normalize to prevent clipping
         if combined is not None and np.max(np.abs(combined)) > 1.0:
             combined = combined / np.max(np.abs(combined))
-        
+
         return combined
-    
+
     def generate_scale(self, notes: List['Note'], note_duration: float = 0.5,
                       waveform: WaveformType = WaveformType.SINE,
                       amplitude: float = 0.5,
@@ -275,14 +275,14 @@ class Synthesizer:
         """
         if not notes:
             return np.array([])
-        
+
         # Calculate gap samples
         gap_samples = int(gap * self.sample_rate)
-        
+
         # Generate each note with envelope (shorter release for scale)
         original_release = self.envelope.release
         self.envelope.release = 0.1  # Shorter release for scales
-        
+
         scale_audio = []
         for note in notes:
             wave = self.generate_note(note, note_duration, waveform, amplitude)
@@ -290,12 +290,12 @@ class Synthesizer:
             # Add silence for gap
             if gap_samples > 0:
                 scale_audio.append(np.zeros(gap_samples))
-        
+
         # Restore original envelope
         self.envelope.release = original_release
-        
+
         return np.concatenate(scale_audio) if scale_audio else np.array([])
-    
+
     def generate_arpeggio(self, notes: List['Note'], note_duration: float = 0.3,
                          waveform: WaveformType = WaveformType.SINE,
                          amplitude: float = 0.5) -> np.ndarray:
@@ -330,7 +330,7 @@ def note_to_frequency(note: 'Note') -> float:
     return synth.note_to_frequency(note)
 
 
-def generate_tone(frequency: float, duration: float, 
+def generate_tone(frequency: float, duration: float,
                  sample_rate: int = 44100) -> np.ndarray:
     """
     Generate a simple sine wave tone.

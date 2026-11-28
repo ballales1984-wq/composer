@@ -5,7 +5,7 @@ This module provides conversion between the internal music engine models
 and music21 objects for advanced analysis, MIDI, and notation capabilities.
 """
 
-from typing import Optional, List, Union, TYPE_CHECKING
+from typing import List, Optional
 
 # Only import music21 when needed (lazy import)
 _music21 = None
@@ -33,7 +33,7 @@ class Music21Converter:
     - Stream processing
     - Music theory analysis
     """
-    
+
     # Mapping from internal quality to music21 chord building
     QUALITY_TO_M21 = {
         'maj': '',
@@ -61,7 +61,7 @@ class Music21Converter:
         'min6': 'm6',
         '6/9': '6/9',
     }
-    
+
     # Mapping from music21 chord building to internal quality
     M21_QUALITY_TO_INTERNAL = {
         '': 'maj',
@@ -110,12 +110,12 @@ class Music21Converter:
             music21.note.Note object
         """
         m21 = _get_music21()
-        
+
         # Create music21 note with pitch using the correct API
         m21_note = m21.note.Note(note.name)
-        
+
         return m21_note
-    
+
     @staticmethod
     def music21_to_note(m21_note) -> 'music_engine.models.Note':
         """
@@ -128,12 +128,12 @@ class Music21Converter:
             Note object from music_engine
         """
         from music_engine.models import Note as EngineNote
-        
+
         # Get pitch name with octave
         pitch_name = m21_note.nameWithOctave
-        
+
         return EngineNote(pitch_name)
-    
+
     @staticmethod
     def chord_to_music21(chord) -> 'music21.chord.Chord':
         """
@@ -146,17 +146,17 @@ class Music21Converter:
             music21.chord.Chord object
         """
         m21 = _get_music21()
-        
+
         # Create music21 chord with pitch names
         pitch_names = [note.name for note in chord.notes]
         m21_chord = m21.chord.Chord(pitch_names)
-        
+
         # Set bass note if inverted
         if chord.bass:
             m21_chord.bass()  # This sets bass to lowest note
-        
+
         return m21_chord
-    
+
     @staticmethod
     def music21_to_chord(m21_chord, quality: Optional[str] = None) -> 'music_engine.models.Chord':
         """
@@ -169,8 +169,9 @@ class Music21Converter:
         Returns:
             Chord object from music_engine
         """
-        from music_engine.models import Note as EngineNote, Chord as EngineChord
-        
+        from music_engine.models import Chord as EngineChord
+        from music_engine.models import Note as EngineNote
+
         # Get root note from the chord
         root = m21_chord.root()
         if root:
@@ -179,19 +180,19 @@ class Music21Converter:
         else:
             # Fallback: use first note as root
             root_note = EngineNote(m21_chord.pitches[0].nameWithOctave)
-        
+
         # Determine quality if not provided
         if quality is None:
             quality = Music21Converter._detect_quality(m21_chord)
-        
+
         # Get bass note if present
         bass_note = None
         bass = m21_chord.bass()
         if bass:
             bass_note = EngineNote(bass.nameWithOctave)
-        
+
         return EngineChord(root_note, quality, bass_note)
-    
+
     @staticmethod
     def _detect_quality(m21_chord) -> str:
         """Detect chord quality from music21 chord."""
@@ -202,7 +203,7 @@ class Music21Converter:
             for m21_q, internal_q in Music21Converter.M21_QUALITY_TO_INTERNAL.items():
                 if m21_q.lower() in figure.lower() or figure.lower() in m21_q.lower():
                     return internal_q
-        
+
         # Fallback: use number of notes to guess quality
         num_notes = len(m21_chord.pitches)
         if num_notes == 3:
@@ -211,9 +212,9 @@ class Music21Converter:
             return 'maj7'
         elif num_notes >= 5:
             return '9'
-        
+
         return 'maj'
-    
+
     @staticmethod
     def scale_to_music21(scale) -> 'music21.scale.Scale':
         """
@@ -226,7 +227,7 @@ class Music21Converter:
             music21.scale.Scale object
         """
         m21 = _get_music21()
-        
+
         # Map internal scale type to music21 scale
         scale_type_map = {
             'major': 'major',
@@ -239,16 +240,16 @@ class Music21Converter:
             'mixolydian': 'mixolydian',
             'locrian': 'locrian',
         }
-        
+
         m21_scale_type = scale_type_map.get(scale.scale_type, 'major')
-        
+
         # Create music21 scale
         m21_scale = m21.scale.ConcreteScale()
         m21_scale.type = m21_scale_type
         m21_scale.tonic = scale.root.name
-        
+
         return m21_scale
-    
+
     @staticmethod
     def music21_to_scale(m21_scale, scale_type: str = 'major') -> 'music_engine.models.Scale':
         """
@@ -261,16 +262,17 @@ class Music21Converter:
         Returns:
             Scale object from music_engine
         """
-        from music_engine.models import Note as EngineNote, Scale as EngineScale
-        
+        from music_engine.models import Note as EngineNote
+        from music_engine.models import Scale as EngineScale
+
         # Get tonic from the scale
         if hasattr(m21_scale, 'tonic'):
             root = EngineNote(str(m21_scale.tonic))
         else:
             root = EngineNote('C')  # Default
-        
+
         return EngineScale(root, scale_type)
-    
+
     @staticmethod
     def stream_to_progression(m21_stream) -> 'music_engine.models.Progression':
         """
@@ -282,18 +284,18 @@ class Music21Converter:
         Returns:
             Progression object from music_engine
         """
-        from music_engine.models import Chord as EngineChord, Progression as EngineProgression
-        
+        from music_engine.models import Progression as EngineProgression
+
         chords = []
-        
+
         for element in m21_stream:
             # Check if element is a chord
             if hasattr(element, 'pitches'):  # It's a chord
                 chord = Music21Converter.music21_to_chord(element)
                 chords.append(chord)
-        
+
         return EngineProgression(chords)
-    
+
     @staticmethod
     def progression_to_music21_stream(progression) -> 'music21.stream.Stream':
         """
@@ -306,15 +308,15 @@ class Music21Converter:
             music21.stream.Stream object
         """
         m21 = _get_music21()
-        
+
         stream = m21.stream.Stream()
-        
+
         for chord in progression.chords:
             m21_chord = Music21Converter.chord_to_music21(chord)
             stream.append(m21_chord)
-        
+
         return stream
-    
+
     @staticmethod
     def analyze_harmony(m21_stream) -> dict:
         """
@@ -327,13 +329,13 @@ class Music21Converter:
             Dictionary with harmonic analysis results
         """
         m21 = _get_music21()
-        
+
         analysis = {
             'key': None,
             'key_confidence': 0.0,
             'chord_functions': [],
         }
-        
+
         try:
             # Key detection
             key = m21.stream.analyze('key')
@@ -341,9 +343,9 @@ class Music21Converter:
             analysis['key_confidence'] = key.correlationCoefficient
         except Exception:
             pass
-        
+
         return analysis
-    
+
     @staticmethod
     def midi_to_notes(midi_file: str) -> List['music_engine.models.Note']:
         """
@@ -356,18 +358,18 @@ class Music21Converter:
             List of Note objects
         """
         m21 = _get_music21()
-        
+
         # Parse MIDI file
         score = m21.converter.parse(midi_file)
-        
+
         notes = []
         for element in score.flat.notes:
             if hasattr(element, 'pitch'):  # It's a note
                 note = Music21Converter.music21_to_note(element)
                 notes.append(note)
-        
+
         return notes
-    
+
     @staticmethod
     def midi_to_chords(midi_file: str) -> List['music_engine.models.Chord']:
         """
@@ -380,19 +382,19 @@ class Music21Converter:
             List of Chord objects
         """
         m21 = _get_music21()
-        
+
         # Parse MIDI file
         score = m21.converter.parse(midi_file)
-        
+
         # Extract chords from the score
         chords = []
         for element in score.flat:
             if hasattr(element, 'pitches') and len(element.pitches) > 1:
                 chord = Music21Converter.music21_to_chord(element)
                 chords.append(chord)
-        
+
         return chords
-    
+
     @staticmethod
     def notes_to_midi(notes: List, output_file: str, tempo: int = 120):
         """
@@ -404,22 +406,22 @@ class Music21Converter:
             tempo: Tempo in BPM
         """
         m21 = _get_music21()
-        
+
         stream = m21.stream.Stream()
-        
+
         # Set tempo
         stream.insert(0, m21.tempo.MetronomeMark(number=tempo))
-        
+
         for note in notes:
             if hasattr(note, 'notes'):  # It's a chord
                 m21_element = Music21Converter.chord_to_music21(note)
             else:  # It's a note
                 m21_element = Music21Converter.note_to_music21(note)
             stream.append(m21_element)
-        
+
         # Write to MIDI
         stream.write('midi', fp=output_file)
-    
+
     @staticmethod
     def stream_to_notation(m21_stream, output_file: str, format: str = 'musicxml'):
         """

@@ -5,9 +5,10 @@ This module provides a base class for all GUI components in the Music Theory Eng
 reducing code duplication and providing common functionality.
 """
 
-import customtkinter as ctk
-from typing import Optional, Callable, Any
 from abc import ABC, abstractmethod
+from typing import Callable, Optional
+
+import customtkinter as ctk
 
 
 class BaseComponent(ctk.CTkFrame, ABC):

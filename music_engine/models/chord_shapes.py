@@ -6,8 +6,8 @@ based on the CAGED system. Includes open chords, barre chords, triads, and
 extended chords with proper fingering and voicings.
 """
 
-from typing import Dict, List, Optional
 from dataclasses import dataclass
+from typing import List, Optional
 
 
 @dataclass
@@ -118,17 +118,17 @@ def get_chord_shape(root: str, quality: str) -> List[ChordShape]:
     """Get all available chord shapes for a given root and quality."""
     shapes = []
     root_upper = root.upper()
-    
+
     # Normalize quality
     quality_norm = quality.lower()
     if quality_norm in QUALITY_ALIASES:
         quality_norm = QUALITY_ALIASES[quality_norm]
-    
+
     # Get open chord if available
     key = f"{root_upper}_{quality_norm}"
     if key in OPEN_CHORDS:
         shapes.append(OPEN_CHORDS[key])
-    
+
     # Get barre chords
     for barre_key, barre_shape in BARRE_CHORDS.items():
         if barre_shape.quality == quality_norm:
@@ -138,22 +138,22 @@ def get_chord_shape(root: str, quality: str) -> List[ChordShape]:
                 shapes.append(transposed)
             else:
                 shapes.append(barre_shape)
-    
+
     # Get triad shapes
     for triad_key, triad_shape in TRIAD_SHAPES.items():
         if triad_shape.quality == quality_norm:
             shapes.append(triad_shape)
-    
+
     # Get seventh shapes
     for sev_key, sev_shape in SEVENTH_CHORDS.items():
         if sev_shape.quality == quality_norm:
             shapes.append(sev_shape)
-    
+
     # Get extended shapes
     for ext_key, ext_shape in EXTENDED_CHORDS.items():
         if ext_shape.quality == quality_norm:
             shapes.append(ext_shape)
-    
+
     return shapes
 
 
@@ -161,7 +161,7 @@ def transpose_shape(shape: ChordShape, target_fret: int) -> ChordShape:
     """Transpose a barre chord to a different fret position."""
     if not shape.is_barre:
         return shape
-    
+
     base_diff = target_fret - shape.base_fret
     new_frets = []
     for f in shape.frets:
@@ -171,7 +171,7 @@ def transpose_shape(shape: ChordShape, target_fret: int) -> ChordShape:
             new_frets.append(0)
         else:
             new_frets.append(f + base_diff)
-    
+
     return ChordShape(
         name=shape.name,
         quality=shape.quality,

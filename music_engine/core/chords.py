@@ -9,12 +9,16 @@ This module provides functions and classes for building all types of musical cho
 - Quartal and quintal harmonies
 """
 
-from typing import Union, List, Optional
 import logging
+from typing import List, Union
 
 # Import validators for robust input validation
 try:
-    from utils.validators import validate_note_input, validate_chord_quality, validate_intervals
+    from music_engine.utils.validators import (
+        validate_chord_quality,
+        validate_intervals,
+        validate_note_input,
+    )
 except ImportError:
     # Fallback if validators not available
     def validate_note_input(value):
@@ -26,21 +30,12 @@ except ImportError:
     def validate_intervals(intervals):
         return isinstance(intervals, list) and len(intervals) > 0, ""
 
-# Import with proper path handling
-import sys
-import os
-
-# Ensure parent directory is in path
-parent_dir = os.path.dirname(os.path.dirname(__file__))
-if parent_dir not in sys.path:
-    sys.path.insert(0, parent_dir)
-
-from models.note import Note
-from models.chord import Chord
+from music_engine.models.chord import Chord
+from music_engine.models.note import Note
 
 # Import centralized constants
 try:
-    from utils.constants import CHORD_INTERVALS
+    from music_engine.utils.constants import CHORD_INTERVALS
 except ImportError:
     # Fallback to local definition if import fails
     CHORD_INTERVALS = {
@@ -380,27 +375,27 @@ class ChordBuilder:
             ValueError: If chord string cannot be parsed
         """
         chord_string = chord_string.strip()
-        
+
         # More robust parser that handles accidentals and quality suffixes
         # Pattern: [root note][accidental][quality]
         # Examples: C, Cm, C7, Cmaj7, C#, Db7, Am, Am7, Bb
-        
+
         import re
-        
+
         # Match root note (letter + optional # or b) + quality
         pattern = r'^([A-G])([#b]?)(.*)$'
         match = re.match(pattern, chord_string, re.IGNORECASE)
-        
+
         if not match:
             raise ValueError(f"Invalid chord string: {chord_string}")
-        
+
         root_name = match.group(1).upper()
         accidental = match.group(2).lower() if match.group(2) else ''
         quality_part = match.group(3).lower()
-        
+
         # Combine root with accidental
         root = root_name + accidental if accidental else root_name
-        
+
         # Map common quality abbreviations to our internal format
         quality_map = {
             '': 'maj',      # Just 'C' means C major
@@ -434,7 +429,7 @@ class ChordBuilder:
             'add11': '11',
             'add13': '13',
         }
-        
+
         # Handle edge case: "A" should be major
         if root == 'A' and quality_part == '':
             quality = 'maj'

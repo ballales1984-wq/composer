@@ -2,9 +2,6 @@
 Chords API Blueprint - Versione migliorata con modalità realistic/theoretical
 REST API endpoints per operazioni sugli accordi.
 """
-import sys
-import os
-sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 from flask import Blueprint, jsonify, request
 from music_engine.models import Chord
@@ -561,9 +558,6 @@ def play_chord():
         
         # Try to play using the music_engine audio system
         try:
-            import sys
-            import os
-            sys.path.insert(0, os.path.join(os.path.dirname(__file__), '..', '..'))
             from music_engine.utils.audio import play_chord as engine_play_chord
             
             # Convert notes to proper format and play

@@ -7,8 +7,8 @@ for scales, chords, and progressions.
 
 import json
 import os
-from typing import Dict, List, Any, Optional
 from pathlib import Path
+from typing import Any, Dict, List, Optional
 
 
 class PresetManager:

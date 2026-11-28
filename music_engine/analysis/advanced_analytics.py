@@ -6,22 +6,11 @@ including tension/release analysis, harmonic complexity metrics, and
 circle of fifths relationships.
 """
 
-import math
-from typing import List, Dict, Tuple, Optional, Set
-from collections import Counter, defaultdict
+from collections import Counter
+from typing import Dict, List
 
-# Import with proper path handling
-import sys
-import os
-
-# Ensure parent directory is in path
-parent_dir = os.path.dirname(os.path.dirname(__file__))
-if parent_dir not in sys.path:
-    sys.path.insert(0, parent_dir)
-
-from models.chord import Chord
-from models.note import Note
-from models.progression import Progression
+from music_engine.models.chord import Chord
+from music_engine.models.progression import Progression
 
 
 class HarmonicAnalyzer:

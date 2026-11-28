@@ -1,10 +1,7 @@
 """MIDI API Blueprint
 REST API endpoints for MIDI import/export operations.
 """
-import sys
-import os
 import io
-sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 from flask import Blueprint, jsonify, request, send_file
 from music_engine.models import Scale, Chord

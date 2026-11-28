@@ -2,13 +2,10 @@
 Analysis API Blueprint
 REST API endpoints for music analysis.
 """
-import sys
-import os
-sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 from flask import Blueprint, jsonify, request
 
-bp = Blueprint('analysis - analysis_new.py:11', __name__, url_prefix='/api/analysis')
+bp = Blueprint('analysis_new', __name__, url_prefix='/api/analysis')
 
 
 @bp.route('/libraries', methods=['GET'])

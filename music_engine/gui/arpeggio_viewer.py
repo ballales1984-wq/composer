@@ -5,14 +5,14 @@ This module provides an interactive interface for creating
 and visualizing musical arpeggios.
 """
 
+from typing import Optional
+
 import customtkinter as ctk
-from typing import List, Optional
-import sys
-import os
+
+from ..core.arpeggios import ArpeggioBuilder
 
 # Import modules
 from ..models.arpeggio import Arpeggio
-from ..core.arpeggios import ArpeggioBuilder
 from ..utils.preset_manager import get_preset_manager
 
 
