@@ -7,11 +7,11 @@ This module provides integration with:
 
 Example usage:
     >>> from music_engine.integrations import IntegrationFactory
-    >>> 
+    >>>
     >>> # Using music21
     >>> m21 = IntegrationFactory.get_music21_converter()
     >>> m21_note = m21.note_to_music21(my_note)
-    >>> 
+    >>>
     >>> # Using mingus
     >>> mingus = IntegrationFactory.get_mingus_converter()
     >>> roman_numerals = mingus.chords_to_roman_numerals(my_chords, 'C')

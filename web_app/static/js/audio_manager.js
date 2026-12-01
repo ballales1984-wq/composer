@@ -45,6 +45,36 @@ class AudioManager {
     }
     
     /**
+     * Ensure the AudioContext exists, creating it synchronously if needed.
+     * Called from play methods so the very first user gesture produces sound
+     * (the document-level init listener runs later in the bubble phase).
+     * @returns {boolean} true if the context is ready
+     */
+    _ensureInitialized() {
+        if (this.isInitialized && this.context) {
+            if (this.context.state === 'suspended') {
+                this.context.resume();
+            }
+            return true;
+        }
+        try {
+            const Ctx = window.AudioContext || window.webkitAudioContext;
+            if (!Ctx) return false;
+            this.context = new Ctx();
+            this.masterGain = this.context.createGain();
+            this.masterGain.gain.value = 0.5;
+            this.masterGain.connect(this.context.destination);
+            this.isInitialized = true;
+            if (this.context.state === 'suspended') {
+                this.context.resume();
+            }
+            return true;
+        } catch (e) {
+            return false;
+        }
+    }
+    
+    /**
      * Play a single note
      * @param {string} note - Note name (C, C#, D, etc.)
      * @param {number} octave - Octave number (default: 4)
@@ -52,8 +82,7 @@ class AudioManager {
      * @param {string} type - Wave type: 'sine', 'triangle', 'square', 'sawtooth'
      */
     playNote(note, octave = 4, duration = 0.5, type = 'sine') {
-        if (!this.isInitialized) {
-            this.initOnClick();
+        if (!this._ensureInitialized()) {
             return;
         }
         
@@ -86,8 +115,7 @@ class AudioManager {
      * @param {number} duration - Duration in seconds
      */
     playChord(notes, octave = 4, duration = 1.0) {
-        if (!this.isInitialized) {
-            this.initOnClick();
+        if (!this._ensureInitialized()) {
             return;
         }
         

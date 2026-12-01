@@ -5,7 +5,12 @@ This module provides conversion between the internal music engine models
 and music21 objects for advanced analysis, MIDI, and notation capabilities.
 """
 
-from typing import List, Optional
+from typing import TYPE_CHECKING, List, Optional
+
+if TYPE_CHECKING:
+    import music21
+
+    import music_engine
 
 # Only import music21 when needed (lazy import)
 _music21 = None
@@ -18,14 +23,14 @@ def _get_music21():
             import music21
             _music21 = music21
         except ImportError:
-            raise ImportError("music21 is required for this functionality. Install with: pip install music21")
+            raise ImportError("music21 is required for this functionality. Install with: pip install music21") from None
     return _music21
 
 
 class Music21Converter:
     """
     Converter class for transforming between music engine models and music21 objects.
-    
+
     This allows using music21's extensive capabilities for:
     - MIDI import/export
     - Music notation (Score, Part, Measure)
@@ -102,10 +107,10 @@ class Music21Converter:
     def note_to_music21(note) -> 'music21.note.Note':
         """
         Convert a Note object to a music21 note.
-        
+
         Args:
             note: Note object from music_engine
-            
+
         Returns:
             music21.note.Note object
         """
@@ -120,10 +125,10 @@ class Music21Converter:
     def music21_to_note(m21_note) -> 'music_engine.models.Note':
         """
         Convert a music21 note to a Note object.
-        
+
         Args:
             m21_note: music21.note.Note object
-            
+
         Returns:
             Note object from music_engine
         """
@@ -138,10 +143,10 @@ class Music21Converter:
     def chord_to_music21(chord) -> 'music21.chord.Chord':
         """
         Convert a Chord object to a music21 chord.
-        
+
         Args:
             chord: Chord object from music_engine
-            
+
         Returns:
             music21.chord.Chord object
         """
@@ -161,11 +166,11 @@ class Music21Converter:
     def music21_to_chord(m21_chord, quality: Optional[str] = None) -> 'music_engine.models.Chord':
         """
         Convert a music21 chord to a Chord object.
-        
+
         Args:
             m21_chord: music21.chord.Chord object
             quality: Optional quality string (auto-detected if not provided)
-            
+
         Returns:
             Chord object from music_engine
         """
@@ -219,10 +224,10 @@ class Music21Converter:
     def scale_to_music21(scale) -> 'music21.scale.Scale':
         """
         Convert a Scale object to a music21 scale.
-        
+
         Args:
             scale: Scale object from music_engine
-            
+
         Returns:
             music21.scale.Scale object
         """
@@ -254,11 +259,11 @@ class Music21Converter:
     def music21_to_scale(m21_scale, scale_type: str = 'major') -> 'music_engine.models.Scale':
         """
         Convert a music21 scale to a Scale object.
-        
+
         Args:
             m21_scale: music21.scale.Scale object
             scale_type: Scale type string for the engine
-            
+
         Returns:
             Scale object from music_engine
         """
@@ -277,10 +282,10 @@ class Music21Converter:
     def stream_to_progression(m21_stream) -> 'music_engine.models.Progression':
         """
         Convert a music21 stream (chord sequence) to a Progression object.
-        
+
         Args:
             m21_stream: music21.stream.Stream containing chords
-            
+
         Returns:
             Progression object from music_engine
         """
@@ -300,10 +305,10 @@ class Music21Converter:
     def progression_to_music21_stream(progression) -> 'music21.stream.Stream':
         """
         Convert a Progression object to a music21 stream.
-        
+
         Args:
             progression: Progression object from music_engine
-            
+
         Returns:
             music21.stream.Stream object
         """
@@ -321,10 +326,10 @@ class Music21Converter:
     def analyze_harmony(m21_stream) -> dict:
         """
         Analyze harmony using music21's analysis capabilities.
-        
+
         Args:
             m21_stream: music21.stream.Stream with chords
-            
+
         Returns:
             Dictionary with harmonic analysis results
         """
@@ -350,10 +355,10 @@ class Music21Converter:
     def midi_to_notes(midi_file: str) -> List['music_engine.models.Note']:
         """
         Import notes from a MIDI file.
-        
+
         Args:
             midi_file: Path to MIDI file
-            
+
         Returns:
             List of Note objects
         """
@@ -374,10 +379,10 @@ class Music21Converter:
     def midi_to_chords(midi_file: str) -> List['music_engine.models.Chord']:
         """
         Import chords from a MIDI file.
-        
+
         Args:
             midi_file: Path to MIDI file
-            
+
         Returns:
             List of Chord objects
         """
@@ -399,7 +404,7 @@ class Music21Converter:
     def notes_to_midi(notes: List, output_file: str, tempo: int = 120):
         """
         Export notes to a MIDI file.
-        
+
         Args:
             notes: List of Note or Chord objects
             output_file: Path to output MIDI file
@@ -426,7 +431,7 @@ class Music21Converter:
     def stream_to_notation(m21_stream, output_file: str, format: str = 'musicxml'):
         """
         Export a stream to a notation file.
-        
+
         Args:
             m21_stream: music21.stream.Stream object
             output_file: Path to output file

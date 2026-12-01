@@ -32,7 +32,7 @@ if not AUDIO_AVAILABLE:
         AUDIO_AVAILABLE = False
         print("No audio libraries available. Audio features will be disabled. - audio.py:35")
 
-from music_engine.models.note import Note
+from music_engine.models.note import Note  # noqa: E402
 
 
 class AudioPlayer:
@@ -295,7 +295,7 @@ class AudioPlayer:
     @staticmethod
     def is_audio_available() -> bool:
         """Check if audio playback is available."""
-        return AUDIO_AVAILABLE != False
+        return AUDIO_AVAILABLE
 
 
 # Global audio player instance

@@ -525,7 +525,7 @@ class ArpeggioViewer(ctk.CTkFrame):
         """Show current arpeggio on fretboard."""
         if self.current_arpeggio and self.fretboard_callback:
             try:
-                arpeggio_notes = [note for note in self.current_arpeggio.notes]
+                arpeggio_notes = list(self.current_arpeggio.notes)
                 self.fretboard_callback(arpeggio_notes)
             except Exception as e:
                 print(f"Error sending arpeggio to fretboard: {e}")

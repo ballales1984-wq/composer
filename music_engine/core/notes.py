@@ -6,7 +6,8 @@ including chromatic scale generation, note conversion, and
 music theory operations on notes.
 """
 
-from typing import List, Union
+import math
+from typing import List, Optional, Union
 
 from music_engine.models.note import Note
 
@@ -61,14 +62,18 @@ class NoteSystem:
             List of Note objects in circle of fifths order
         """
         start = Note(start_note)
-        notes = [start]
 
         interval = 7 if direction == 'clockwise' else 5  # 5th up or 4th up (5th down)
 
-        current = start
-        for _ in range(11):  # 12 notes total
-            current = current.transpose(interval)
-            notes.append(current)
+        # Wrap by pitch class so compound transpositions never overflow the octave range.
+        notes = [
+            Note.from_semitone(
+                (start.chroma + interval * i) % 12,
+                octave=start.octave,
+                use_sharps=start.is_sharp,
+            )
+            for i in range(12)
+        ]
 
         return notes
 
@@ -176,18 +181,18 @@ class NoteSystem:
         Returns:
             List of Note objects
         """
-        return [Note.from_semitone(s, use_sharps) for s in semitones]
+        return [Note.from_semitone(s, use_sharps=use_sharps) for s in semitones]
 
     @staticmethod
     def get_note_frequency(note: Union[str, int, Note],
-                          octave: int = 4,
+                          octave: Optional[int] = None,
                           concert_pitch: float = 440.0) -> float:
         """
         Calculate the frequency of a note in a given octave.
 
         Args:
             note: Note
-            octave: Octave number (A4 = 440Hz)
+            octave: Octave number (defaults to the note's own octave; A4 = 440Hz)
             concert_pitch: Reference frequency for A4
 
         Returns:
@@ -195,13 +200,13 @@ class NoteSystem:
         """
         n = Note(note)
 
-        # A4 is the reference (semitone 9 in octave 4)
+        # A4 is the reference (pitch class 9 in octave 4)
         a4_semitone = 9
         a4_octave = 4
 
         # Calculate semitone distance from A4
-        octave_diff = octave - a4_octave
-        semitone_diff = n.semitone - a4_semitone
+        octave_diff = (n.octave if octave is None else octave) - a4_octave
+        semitone_diff = n.chroma - a4_semitone
         total_semitones = octave_diff * 12 + semitone_diff
 
         # Calculate frequency using equal temperament
@@ -224,7 +229,7 @@ class NoteSystem:
             raise ValueError("Frequency must be positive")
 
         # Calculate semitones from A4
-        semitones_from_a4 = round(12 * (frequency / concert_pitch).log2())
+        semitones_from_a4 = round(12 * math.log2(frequency / concert_pitch))
 
         # A4 is semitone 9 in octave 4
         total_semitones = 9 + semitones_from_a4

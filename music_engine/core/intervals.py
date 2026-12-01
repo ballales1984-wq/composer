@@ -23,12 +23,12 @@ class IntervalQuality(Enum):
 class Interval:
     """
     Represents a musical interval between two notes.
-    
+
     An interval is defined by:
     - Semitone distance (0-12 for simple intervals)
     - Quality (perfect, major, minor, diminished, augmented)
     - Compound intervals (greater than an octave)
-    
+
     Examples:
         >>> i = Interval(4)  # Major third
         >>> i.name  # 'major 3rd'
@@ -75,11 +75,11 @@ class Interval:
     def __init__(self, semitones: int, quality: Optional[IntervalQuality] = None):
         """
         Initialize an Interval.
-        
+
         Args:
             semitones: Number of semitones in the interval (0-24)
             quality: Optional interval quality (auto-calculated if not provided)
-            
+
         Raises:
             ValueError: If semitones is out of valid range
         """
@@ -184,11 +184,11 @@ class Interval:
     def between(semitone1: int, semitone2: int) -> 'Interval':
         """
         Create an Interval between two semitone values.
-        
+
         Args:
             semitone1: First semitone value (0-11)
             semitone2: Second semitone value (0-11)
-            
+
         Returns:
             Interval object representing the distance
         """
@@ -206,14 +206,14 @@ class Interval:
     def from_quality_and_number(quality: str, number: int) -> 'Interval':
         """
         Create an Interval from quality and number.
-        
+
         Args:
             quality: Quality string ('P', 'M', 'm', 'd', 'A')
             number: Interval number (1-15)
-            
+
         Returns:
             Interval object
-            
+
         Examples:
             >>> Interval.from_quality_and_number('M', 3)  # Major 3rd
             >>> Interval.from_quality_and_number('P', 5)  # Perfect 5th
@@ -246,10 +246,10 @@ class Interval:
     def invert(self) -> 'Interval':
         """
         Get the inverted interval.
-        
+
         Returns:
             Inverted Interval
-            
+
         Examples:
             >>> Interval(4).invert()  # Major 3rd -> Minor 6th
         """
@@ -260,10 +260,10 @@ class Interval:
     def transpose(self, semitones: int) -> 'Interval':
         """
         Transpose the interval by a given number of semitones.
-        
+
         Args:
             semitones: Number of semitones to transpose
-            
+
         Returns:
             New transposed Interval
         """
@@ -325,10 +325,10 @@ def get_interval(semitones: int) -> Interval:
 def interval_to_semitones(interval_name: str) -> int:
     """
     Convert an interval name to semitones.
-    
+
     Args:
         interval_name: Name like 'major 3rd', 'P5', 'm7', etc.
-        
+
     Returns:
         Number of semitones
     """
@@ -353,7 +353,7 @@ def interval_to_semitones(interval_name: str) -> int:
         try:
             num = int(''.join(c for c in number if c.isdigit()))
             return Interval.from_quality_and_number(quality, num).semitones
-        except:
+        except Exception:
             pass
 
     raise ValueError(f"Unknown interval name: {interval_name}")

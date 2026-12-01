@@ -130,7 +130,7 @@ def get_chord_shape(root: str, quality: str) -> List[ChordShape]:
         shapes.append(OPEN_CHORDS[key])
 
     # Get barre chords
-    for barre_key, barre_shape in BARRE_CHORDS.items():
+    for _barre_key, barre_shape in BARRE_CHORDS.items():
         if barre_shape.quality == quality_norm:
             # Transpose barre chord based on root
             if root_upper in NOTE_TO_FRET:
@@ -140,17 +140,17 @@ def get_chord_shape(root: str, quality: str) -> List[ChordShape]:
                 shapes.append(barre_shape)
 
     # Get triad shapes
-    for triad_key, triad_shape in TRIAD_SHAPES.items():
+    for _triad_key, triad_shape in TRIAD_SHAPES.items():
         if triad_shape.quality == quality_norm:
             shapes.append(triad_shape)
 
     # Get seventh shapes
-    for sev_key, sev_shape in SEVENTH_CHORDS.items():
+    for _sev_key, sev_shape in SEVENTH_CHORDS.items():
         if sev_shape.quality == quality_norm:
             shapes.append(sev_shape)
 
     # Get extended shapes
-    for ext_key, ext_shape in EXTENDED_CHORDS.items():
+    for _ext_key, ext_shape in EXTENDED_CHORDS.items():
         if ext_shape.quality == quality_norm:
             shapes.append(ext_shape)
 

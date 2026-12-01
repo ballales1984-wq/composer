@@ -12,7 +12,7 @@ import math
 from enum import Enum
 from typing import List
 
-import numpy as np
+from music_engine.models.note import Note
 
 # Try to import numpy - if not available, we'll use a fallback
 try:
@@ -35,7 +35,7 @@ class WaveformType(Enum):
 class Envelope:
     """
     ADSR Envelope for amplitude control.
-    
+
     Attributes:
         attack: Attack time in seconds
         decay: Decay time in seconds
@@ -54,12 +54,12 @@ class Envelope:
               duration: float) -> np.ndarray:
         """
         Apply ADSR envelope to audio samples.
-        
+
         Args:
             samples: Audio samples
             sample_rate: Sample rate in Hz
             duration: Total duration in seconds
-            
+
         Returns:
             Envelope-modified samples
         """
@@ -99,7 +99,7 @@ class Envelope:
 class Synthesizer:
     """
     Audio synthesizer for generating waveforms from musical notes.
-    
+
     This class handles:
     - Note to frequency conversion
     - Waveform generation (sine, square, sawtooth, triangle)
@@ -117,7 +117,7 @@ class Synthesizer:
     def __init__(self, sample_rate: int = DEFAULT_SAMPLE_RATE):
         """
         Initialize the synthesizer.
-        
+
         Args:
             sample_rate: Audio sample rate in Hz (default: 44100)
         """
@@ -127,10 +127,10 @@ class Synthesizer:
     def note_to_frequency(self, note: 'Note') -> float:
         """
         Convert a Note to its frequency in Hz.
-        
+
         Args:
             note: Note object from music_engine.models
-            
+
         Returns:
             Frequency in Hz
         """
@@ -140,10 +140,10 @@ class Synthesizer:
     def midi_to_frequency(self, midi_number: int) -> float:
         """
         Convert MIDI note number to frequency.
-        
+
         Args:
             midi_number: MIDI note number (0-127)
-            
+
         Returns:
             Frequency in Hz
         """
@@ -152,10 +152,10 @@ class Synthesizer:
     def frequency_to_midi(self, frequency: float) -> int:
         """
         Convert frequency to MIDI note number.
-        
+
         Args:
             frequency: Frequency in Hz
-            
+
         Returns:
             MIDI note number (0-127)
         """
@@ -166,13 +166,13 @@ class Synthesizer:
                          amplitude: float = 0.5) -> np.ndarray:
         """
         Generate a waveform for a given frequency and duration.
-        
+
         Args:
             frequency: Frequency in Hz
             duration: Duration in seconds
             waveform: Type of waveform to generate
             amplitude: Amplitude (0.0 to 1.0)
-            
+
         Returns:
             Numpy array of audio samples
         """
@@ -207,13 +207,13 @@ class Synthesizer:
                      amplitude: float = 0.5) -> np.ndarray:
         """
         Generate audio for a single note.
-        
+
         Args:
             note: Note object from music_engine.models
             duration: Duration in seconds
             waveform: Type of waveform to generate
             amplitude: Amplitude (0.0 to 1.0)
-            
+
         Returns:
             Numpy array of audio samples
         """
@@ -225,13 +225,13 @@ class Synthesizer:
                       amplitude: float = 0.3) -> np.ndarray:
         """
         Generate audio for multiple notes played simultaneously (chord).
-        
+
         Args:
             notes: List of Note objects
             duration: Duration in seconds
             waveform: Type of waveform to generate
             amplitude: Amplitude per note (will be normalized)
-            
+
         Returns:
             Numpy array of audio samples (combined)
         """
@@ -262,14 +262,14 @@ class Synthesizer:
                       gap: float = 0.05) -> np.ndarray:
         """
         Generate audio for a scale played sequentially.
-        
+
         Args:
             notes: List of Note objects (scale notes)
             note_duration: Duration of each note in seconds
             waveform: Type of waveform to generate
             amplitude: Amplitude per note
             gap: Gap between notes in seconds
-            
+
         Returns:
             Numpy array of audio samples
         """
@@ -301,13 +301,13 @@ class Synthesizer:
                          amplitude: float = 0.5) -> np.ndarray:
         """
         Generate audio for an arpeggio (notes played in sequence).
-        
+
         Args:
             notes: List of Note objects
             note_duration: Duration of each note
             waveform: Type of waveform
             amplitude: Amplitude per note
-            
+
         Returns:
             Numpy array of audio samples
         """
@@ -319,10 +319,10 @@ class Synthesizer:
 def note_to_frequency(note: 'Note') -> float:
     """
     Convert a Note to frequency (convenience function).
-    
+
     Args:
         note: Note object
-        
+
     Returns:
         Frequency in Hz
     """
@@ -334,12 +334,12 @@ def generate_tone(frequency: float, duration: float,
                  sample_rate: int = 44100) -> np.ndarray:
     """
     Generate a simple sine wave tone.
-    
+
     Args:
         frequency: Frequency in Hz
         duration: Duration in seconds
         sample_rate: Sample rate in Hz
-        
+
     Returns:
         Audio samples as numpy array
     """

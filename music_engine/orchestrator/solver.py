@@ -13,7 +13,7 @@ from music_engine.models import Chord, Scale
 class ScaleSolver:
     """
     Suggests scales for given chord contexts.
-    
+
     Provides methods for:
     - Finding scales for a specific chord
     - Suggesting improvisation scales
@@ -26,11 +26,11 @@ class ScaleSolver:
     def suggest_scales_for_chord(self, chord: Chord, key: str = 'C') -> List[Dict]:
         """
         Suggest scales for a given chord.
-        
+
         Args:
             chord: The chord to find scales for
             key: The tonal key context
-            
+
         Returns:
             List of compatible scales with metadata
         """
@@ -53,10 +53,10 @@ class ScaleSolver:
     def suggest_improvisation_scale(self, chord: Chord) -> Optional[Dict]:
         """
         Suggest the best scale for improvisation over a chord.
-        
+
         Args:
             chord: The chord to improvise over
-            
+
         Returns:
             Recommended scale for improvisation
         """
@@ -100,11 +100,11 @@ class ScaleSolver:
     def get_mode_for_chord(self, chord: Chord, mode_preference: str = 'dorian') -> Optional[Dict]:
         """
         Get a specific mode for a chord.
-        
+
         Args:
             chord: The chord
             mode_preference: Preferred mode (dorian, phrygian, lydian, etc.)
-            
+
         Returns:
             Scale object for the requested mode
         """
@@ -119,14 +119,14 @@ class ScaleSolver:
                 'type': scale.scale_type,
                 'compatibility': compat,
             }
-        except:
+        except Exception:
             return None
 
 
 class ChordSolver:
     """
     Suggests chords for given contexts.
-    
+
     Provides methods for:
     - Finding next chords in a progression
     - Chord substitutions
@@ -139,10 +139,10 @@ class ChordSolver:
     def suggest_next_chords(self, current_chord: Chord) -> List[Dict]:
         """
         Suggest next chords after the current chord.
-        
+
         Args:
             current_chord: The current chord
-            
+
         Returns:
             List of suggested next chords with metadata
         """
@@ -165,7 +165,7 @@ class ChordSolver:
                             'degree': chord_info.get('degree'),
                             'scale': scale.name,
                         })
-            except:
+            except Exception:
                 continue
 
         # Add common jazz progressions
@@ -197,7 +197,7 @@ class ChordSolver:
                     'function': 'Dominant',
                     'progression_type': 'ii-V',
                 })
-            except:
+            except Exception:
                 pass
 
         # V7 suggestions for major/minor
@@ -211,7 +211,7 @@ class ChordSolver:
                     'function': 'Dominant',
                     'progression_type': 'V-I',
                 })
-            except:
+            except Exception:
                 pass
 
         return suggestions
@@ -219,10 +219,10 @@ class ChordSolver:
     def suggest_chords_for_scale(self, scale: Scale) -> List[Dict]:
         """
         Suggest chords that work with a scale.
-        
+
         Args:
             scale: The scale
-            
+
         Returns:
             List of compatible chords
         """
@@ -245,10 +245,10 @@ class ChordSolver:
     def suggest_continuation(self, chords: List[Chord]) -> List[Dict]:
         """
         Suggest how to continue a progression.
-        
+
         Args:
             chords: Current progression
-            
+
         Returns:
             Suggested continuations
         """
@@ -274,7 +274,7 @@ class ChordSolver:
                     'quality': 'maj7',
                     'resolution_type': 'authentic',
                 })
-            except:
+            except Exception:
                 pass
 
         return (continuations + next_chords)[:5]
@@ -282,10 +282,10 @@ class ChordSolver:
     def get_traditional_progressions(self, key: str = 'C') -> Dict[str, List[str]]:
         """
         Get traditional chord progressions in a key.
-        
+
         Args:
             key: The key
-            
+
         Returns:
             Dictionary of named progressions
         """
@@ -303,14 +303,14 @@ class ChordSolver:
         try:
             idx = notes.index(root.replace('b', '#').replace('♭', '#'))
             return notes[(idx + semitones) % 12]
-        except:
+        except Exception:
             return root
 
 
 class ConflictResolver:
     """
     Resolves harmonic conflicts between chords and scales.
-    
+
     Provides methods for:
     - Identifying conflicts
     - Suggesting resolutions
@@ -323,11 +323,11 @@ class ConflictResolver:
     def find_conflicts(self, chord: Chord, scale: Scale) -> List[Dict]:
         """
         Find conflicts between a chord and scale.
-        
+
         Args:
             chord: The chord
             scale: The scale
-            
+
         Returns:
             List of identified conflicts
         """
@@ -354,11 +354,11 @@ class ConflictResolver:
     def suggest_resolution(self, chord: Chord, scale: Scale) -> Optional[Dict]:
         """
         Suggest how to resolve conflicts.
-        
+
         Args:
             chord: The conflicting chord
             scale: The scale
-            
+
         Returns:
             Resolution suggestion or None
         """
@@ -387,11 +387,11 @@ class ConflictResolver:
     def optimize_voice_leading(self, from_chord: Chord, to_chord: Chord) -> Dict:
         """
         Optimize voice leading between two chords.
-        
+
         Args:
             from_chord: Starting chord
             to_chord: Target chord
-            
+
         Returns:
             Voice leading suggestions
         """
@@ -406,7 +406,7 @@ class ConflictResolver:
         to_notes = to_chord.notes
 
         # Find closest voice movements
-        for i, from_note in enumerate(from_notes[:len(to_notes)]):
+        for _, from_note in enumerate(from_notes[:len(to_notes)]):
             movements = []
             for to_note in to_notes:
                 distance = abs(from_note.semitone - to_note.semitone)

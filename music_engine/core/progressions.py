@@ -210,7 +210,6 @@ class ProgressionAnalyzer:
 
         chords = []
         major_intervals = [0, 2, 4, 5, 7, 9, 11]  # Major scale intervals
-        minor_intervals = [0, 2, 3, 5, 7, 8, 10]  # Natural minor intervals
 
         roman_to_degree = {
             'I': 0, 'II': 1, 'III': 2, 'IV': 3, 'V': 4, 'VI': 5, 'VII': 6,

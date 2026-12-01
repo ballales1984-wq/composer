@@ -208,7 +208,7 @@ class VirtualKeyboard(ctk.CTkFrame):
             # Alternate colors for octave visualization
             fill_color = "#FFFFFF" if i < 7 else "#F8F8F8"
 
-            key_id = self.keyboard_canvas.create_rectangle(
+            self.keyboard_canvas.create_rectangle(
                 x1, y1, x2, y2,
                 fill=fill_color,
                 outline="#000000",
@@ -239,7 +239,7 @@ class VirtualKeyboard(ctk.CTkFrame):
 
                 black_note = self.BLACK_KEYS[i]
                 if black_note:
-                    key_id = self.keyboard_canvas.create_rectangle(
+                    self.keyboard_canvas.create_rectangle(
                         x1, y1, x2, y2,
                         fill="#000000",
                         outline="#000000",

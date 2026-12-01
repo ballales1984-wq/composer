@@ -398,5 +398,5 @@ class PresetManagerGUI(ctk.CTkFrame):
         if category in tab_mapping and hasattr(self.master.master, 'tabview'):
             try:
                 self.master.master.tabview.set(tab_mapping[category])
-            except:
+            except Exception:
                 pass  # Ignore if tab switching fails

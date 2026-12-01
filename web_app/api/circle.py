@@ -3,8 +3,8 @@ Circle of Fifths API Blueprint
 REST API endpoints for circle of fifths operations.
 """
 
-from flask import Blueprint, jsonify, request
-from music_engine.models import Note, Chord, Scale
+from flask import Blueprint, jsonify
+from music_engine.models import Note, Scale
 
 # Blueprint name
 BLUEPRINT_NAME = 'circle'
@@ -81,14 +81,14 @@ def get_key_info(root):
     """Get detailed information about a specific key."""
     try:
         root = root.title()  # Capitalize first letter
-        
+
         # Check if it's a minor key
         is_minor = root.endswith('m')
         if is_minor:
             root_note = root[:-1]  # Remove 'm'
         else:
             root_note = root
-            
+
         # Find in major or minor keys
         key_data = None
         if is_minor:
@@ -101,20 +101,20 @@ def get_key_info(root):
                 if key['root'] == root_note:
                     key_data = key
                     break
-        
+
         if not key_data:
             return jsonify({'success': False, 'error': 'Key not found'}), 404
-        
+
         # Get diatonic chords for this key
         scale_type = 'minor_natural' if is_minor else 'major'
         scale = Scale(root_note, scale_type)
         chords = []
-        
+
         # Roman numeral mapping
         roman_numerals = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII']
         if is_minor:
             roman_numerals = ['i', 'ii', 'iii', 'iv', 'v', 'vi', 'vii']
-        
+
         for degree in range(1, 8):
             try:
                 triad = scale.get_triad(degree)
@@ -125,9 +125,9 @@ def get_key_info(root):
                     'quality': triad.quality,
                     'notes': [n.name for n in triad.notes],
                 })
-            except Exception as e:
+            except Exception:
                 pass
-        
+
         # Get relative key
         relative_key = None
         if not is_minor:
@@ -146,10 +146,10 @@ def get_key_info(root):
                 'key': Note.from_semitone(relative_semitone).name,
                 'type': 'major'
             }
-        
+
         # Get common progressions
         progressions = COMMON_PROGRESSIONS['minor' if is_minor else 'major']
-        
+
         return jsonify({
             'success': True,
             'key': {
@@ -173,16 +173,16 @@ def get_key_relationships(root):
         root = root.title()
         is_minor = root.endswith('m')
         root_note = root[:-1] if is_minor else root
-        
+
         n = Note(root_note)
         semitone = n.semitone
-        
+
         if is_minor:
             # For minor keys
             relative_major = (semitone + 3) % 12  # Relative major is 3 semitones up
             dominant = (semitone + 7) % 12  # Dominant is 7 semitones up
             subdominant = (semitone + 5) % 12  # Subdominant is 5 semitones up
-            
+
             return jsonify({
                 'success': True,
                 'key': root,
@@ -198,7 +198,7 @@ def get_key_relationships(root):
             relative_minor = (semitone - 3) % 12  # Relative minor is 3 semitones down
             dominant = (semitone + 7) % 12  # Dominant is 7 semitones up (perfect 5th)
             subdominant = (semitone + 5) % 12  # Subdominant is 5 semitones up (perfect 4th)
-            
+
             return jsonify({
                 'success': True,
                 'key': root,
@@ -220,9 +220,9 @@ def get_neighbors(root):
         root = root.title()
         is_minor = root.endswith('m')
         root_note = root[:-1] if is_minor else root
-        
+
         keys = MINOR_KEYS if is_minor else MAJOR_KEYS
-        
+
         # Find position
         position = None
         for i, key in enumerate(keys):
@@ -230,14 +230,14 @@ def get_neighbors(root):
             if key_root == root_note:
                 position = i
                 break
-        
+
         if position is None:
             return jsonify({'success': False, 'error': 'Key not found'}), 404
-        
+
         # Get neighbors (1 step clockwise and counter-clockwise)
         prev_pos = (position - 1) % len(keys)
         next_pos = (position + 1) % len(keys)
-        
+
         return jsonify({
             'success': True,
             'key': root,

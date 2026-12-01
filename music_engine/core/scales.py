@@ -302,7 +302,7 @@ class ScaleBuilder:
             if scale_type != scale.scale_type:
                 try:
                     relatives.append(Scale(scale.root, scale_type))
-                except:
+                except Exception:
                     continue
 
         # Relative major/minor

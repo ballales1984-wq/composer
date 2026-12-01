@@ -18,7 +18,7 @@ __author__ = "AI Music Engineer"
 
 # Core modules
 from . import integrations
-from .core import arpeggios, chords, harmony, intervals, notes, progressions, scales, ear_training
+from .core import arpeggios, chords, ear_training, harmony, intervals, notes, progressions, scales
 from .models import arpeggio, chord, fretboard, note, progression, scale
 
 __all__ = [

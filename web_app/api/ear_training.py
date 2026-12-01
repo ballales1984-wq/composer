@@ -53,10 +53,10 @@ def get_difficulties():
 def generate_exercise():
     """Generate a single exercise."""
     data = request.get_json() or {}
-    
+
     exercise_type_str = data.get('type', 'note_recognition')
     difficulty_str = data.get('difficulty', 'beginner')
-    
+
     try:
         exercise_type = ExerciseType(exercise_type_str)
         difficulty = Difficulty(difficulty_str)
@@ -65,9 +65,9 @@ def generate_exercise():
             'success': False,
             'error': f'Invalid parameter: {str(e)}'
         }), 400
-    
+
     engine = EarTrainingEngine(difficulty)
-    
+
     # Additional parameters
     kwargs = {}
     if exercise_type == ExerciseType.NOTE_RECOGNITION:
@@ -78,10 +78,10 @@ def generate_exercise():
         kwargs['num_options'] = data.get('num_options', 3)
     else:
         kwargs['num_options'] = data.get('num_options', 4)
-    
+
     try:
         question = engine.generate_exercise(exercise_type, **kwargs)
-        
+
         return jsonify({
             'success': True,
             'question': {
@@ -104,11 +104,11 @@ def generate_exercise():
 def start_session():
     """Start a new ear training session."""
     data = request.get_json() or {}
-    
+
     difficulty_str = data.get('difficulty', 'beginner')
     count = data.get('count', 10)
     types_str = data.get('types', None)
-    
+
     try:
         difficulty = Difficulty(difficulty_str)
     except ValueError:
@@ -116,7 +116,7 @@ def start_session():
             'success': False,
             'error': 'Invalid difficulty'
         }), 400
-    
+
     types = None
     if types_str:
         try:
@@ -126,16 +126,16 @@ def start_session():
                 'success': False,
                 'error': 'Invalid exercise type'
             }), 400
-    
+
     engine = EarTrainingEngine(difficulty)
     questions = engine.generate_session(count, types)
-    
+
     session = EarTrainingSession(engine, questions)
     session_id = f"session_{len(active_sessions) + 1}"
     active_sessions[session_id] = session
-    
+
     first_question = session.get_current_question()
-    
+
     return jsonify({
         'success': True,
         'session_id': session_id,
@@ -158,21 +158,21 @@ def submit_answer(session_id):
             'success': False,
             'error': 'Session not found'
         }), 404
-    
+
     session = active_sessions[session_id]
     data = request.get_json() or {}
     user_answer = data.get('answer', '')
-    
+
     if session.is_complete():
         return jsonify({
             'success': False,
             'error': 'Session already complete'
         }), 400
-    
+
     result = session.submit_answer(user_answer)
-    
+
     next_question = session.get_current_question()
-    
+
     return jsonify({
         'success': True,
         'result': {
@@ -202,10 +202,10 @@ def get_session_summary(session_id):
             'success': False,
             'error': 'Session not found'
         }), 404
-    
+
     session = active_sessions[session_id]
     summary = session.get_summary()
-    
+
     return jsonify({
         'success': True,
         'summary': summary

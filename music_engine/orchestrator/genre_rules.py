@@ -13,7 +13,7 @@ from music_engine.models import Chord, Progression, Scale
 class GenreRules:
     """
     Base class for genre-specific rules.
-    
+
     Subclasses should implement:
     - preferred_scales: List of preferred scale types
     - preferred_chords: List of preferred chord qualities
@@ -105,7 +105,7 @@ class GenreRules:
 class JazzRules(GenreRules):
     """
     Jazz-specific rules and preferences.
-    
+
     Jazz characteristics:
     - Extended chords (7th, 9th, 11th, 13th)
     - Complex chord substitutions
@@ -252,7 +252,7 @@ class JazzRules(GenreRules):
 class PopRules(GenreRules):
     """
     Pop music-specific rules and preferences.
-    
+
     Pop characteristics:
     - Simple chord progressions
     - Major keys
@@ -333,7 +333,7 @@ class PopRules(GenreRules):
 class RockRules(GenreRules):
     """
     Rock music-specific rules and preferences.
-    
+
     Rock characteristics:
     - Power chords
     - Minor keys
@@ -431,7 +431,7 @@ class RockRules(GenreRules):
 class BluesRules(GenreRules):
     """
     Blues music-specific rules and preferences.
-    
+
     Blues characteristics:
     - 12-bar blues structure
     - Dominant 7th chords
@@ -510,7 +510,7 @@ class BluesRules(GenreRules):
 class GenreDetector:
     """
     Detects the genre from input or context.
-    
+
     Uses heuristics based on:
     - Chord qualities
     - Scale types
@@ -536,10 +536,10 @@ class GenreDetector:
     def detect_from_input(self, input_str: str) -> str:
         """
         Detect genre from input string.
-        
+
         Args:
             input_str: Input string (could contain genre hints)
-            
+
         Returns:
             Detected genre or 'jazz' as default
         """
@@ -563,10 +563,10 @@ class GenreDetector:
     def detect_from_progression(self, progression: Progression) -> str:
         """
         Detect genre from a chord progression.
-        
+
         Args:
             progression: Chord progression
-            
+
         Returns:
             Detected genre
         """

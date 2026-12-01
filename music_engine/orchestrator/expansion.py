@@ -13,7 +13,7 @@ from music_engine.models import Chord
 class ProgressionExpander:
     """
     Expands short progressions into longer ones.
-    
+
     Provides methods for:
     - Expanding 2-3 chord progressions
     - Adding passing chords
@@ -26,11 +26,11 @@ class ProgressionExpander:
     def expand(self, chords: List[Chord], target_length: int = 8) -> List[List[str]]:
         """
         Expand a short progression to a longer one.
-        
+
         Args:
             chords: Starting chords
             target_length: Target number of chords
-            
+
         Returns:
             List of possible expanded progressions
         """
@@ -95,7 +95,7 @@ class ProgressionExpander:
 
                     if len(expanded) > len(chords):
                         results.append(expanded)
-                except:
+                except Exception:
                     pass
 
         return results
@@ -137,7 +137,7 @@ class ProgressionExpander:
 
             try:
                 return Chord(passing_note, 'min')
-            except:
+            except Exception:
                 return None
 
         return None
@@ -161,7 +161,7 @@ class ProgressionExpander:
                     sub_chord = Chord(sub_root.name, 'min7')  # Usually minor 7
                     expanded.append(sub_chord.name)
                     expanded.append(chord.name)
-                except:
+                except Exception:
                     expanded.append(chord.name)
 
                 # Add remaining chords
@@ -186,7 +186,7 @@ class ProgressionExpander:
                     expanded = [c.name for c in chords]
                     expanded.insert(i + 1, minor_chord.name)
                     results.append(expanded)
-                except:
+                except Exception:
                     pass
             elif 'min' in chord.quality:
                 # Borrow from parallel major
@@ -195,7 +195,7 @@ class ProgressionExpander:
                     expanded = [c.name for c in chords]
                     expanded.insert(i + 1, major_chord.name)
                     results.append(expanded)
-                except:
+                except Exception:
                     pass
 
         return results
@@ -204,7 +204,7 @@ class ProgressionExpander:
 class ContinuationGenerator:
     """
     Generates continuations for chord progressions.
-    
+
     Provides methods for:
     - Generating next chords
     - Suggesting endings
@@ -217,11 +217,11 @@ class ContinuationGenerator:
     def generate_continuations(self, chords: List[Chord], num_chords: int = 4) -> List[List[str]]:
         """
         Generate possible continuations for a progression.
-        
+
         Args:
             chords: Current progression
             num_chords: Number of chords to generate
-            
+
         Returns:
             List of possible continuations
         """
@@ -251,7 +251,7 @@ class ContinuationGenerator:
                     results.extend(more)
                 else:
                     results.append(continuation)
-            except:
+            except Exception:
                 pass
 
         return results
@@ -278,9 +278,9 @@ class ContinuationGenerator:
                     extended = current + [next_obj.name]
                     further = self._extend_continuation(extended, remaining - 1)
                     results.extend(further)
-                except:
+                except Exception:
                     pass
-        except:
+        except Exception:
             pass
 
         return results
@@ -288,10 +288,10 @@ class ContinuationGenerator:
     def suggest_endings(self, chords: List[Chord]) -> List[Dict]:
         """
         Suggest appropriate endings for a progression.
-        
+
         Args:
             chords: Current progression
-            
+
         Returns:
             List of ending suggestions
         """
@@ -313,7 +313,7 @@ class ContinuationGenerator:
                     'type': 'authentic_cadence',
                     'description': 'Resolve to tonic major 7th',
                 })
-            except:
+            except Exception:
                 pass
 
             # Half cadence
@@ -324,7 +324,7 @@ class ContinuationGenerator:
                     'type': 'half_cadence',
                     'description': 'Half cadence on secondary dominant',
                 })
-            except:
+            except Exception:
                 pass
 
         # plagal cadence
@@ -336,7 +336,7 @@ class ContinuationGenerator:
                     'type': 'plagal_cadence',
                     'description': 'Plagal cadence (IV-I)',
                 })
-            except:
+            except Exception:
                 pass
 
         return suggestions
@@ -345,7 +345,7 @@ class ContinuationGenerator:
 class SubstitutionHandler:
     """
     Handles chord substitutions.
-    
+
     Provides methods for:
     - Tritone substitutions
     - Diminished substitutions
@@ -359,10 +359,10 @@ class SubstitutionHandler:
     def get_tritone_substitute(self, chord: Chord) -> Optional[Chord]:
         """
         Get the tritone substitute for a dominant chord.
-        
+
         Args:
             chord: Dominant 7th chord
-            
+
         Returns:
             Tritone substitute chord
         """
@@ -373,16 +373,16 @@ class SubstitutionHandler:
             # Tritone is 6 semitones up
             new_root = chord.root.transpose(6)
             return Chord(new_root.name, 'min7')
-        except:
+        except Exception:
             return None
 
     def get_diminished_substitute(self, chord: Chord) -> List[Chord]:
         """
         Get diminished chord substitutes.
-        
+
         Args:
             chord: The chord to substitute
-            
+
         Returns:
             List of possible diminished substitutes
         """
@@ -393,7 +393,7 @@ class SubstitutionHandler:
             # Root a semitone above
             new_root = chord.root.transpose(1)
             substitutes.append(Chord(new_root.name, 'dim7'))
-        except:
+        except Exception:
             pass
 
         # For dominant chords, can use diminished on any of the first 3 notes
@@ -402,7 +402,7 @@ class SubstitutionHandler:
                 try:
                     new_root = chord.root.transpose(offset)
                     substitutes.append(Chord(new_root.name, 'dim7'))
-                except:
+                except Exception:
                     pass
 
         return substitutes
@@ -410,10 +410,10 @@ class SubstitutionHandler:
     def get_secondary_dominants(self, key: str = 'C') -> List[Chord]:
         """
         Get secondary dominants for a key.
-        
+
         Args:
             key: The tonal key
-            
+
         Returns:
             List of secondary dominant chords
         """
@@ -425,7 +425,7 @@ class SubstitutionHandler:
         for root in secondary_roots:
             try:
                 dominants.append(Chord(f"{root}7", 'dom7'))
-            except:
+            except Exception:
                 pass
 
         return dominants
@@ -433,11 +433,11 @@ class SubstitutionHandler:
     def apply_substitution(self, chord: Chord, sub_type: str) -> Optional[Chord]:
         """
         Apply a specific type of substitution.
-        
+
         Args:
             chord: Original chord
             sub_type: Type of substitution
-            
+
         Returns:
             Substituted chord
         """
@@ -450,13 +450,13 @@ class SubstitutionHandler:
             try:
                 minor = chord.root.transpose(-3)
                 return Chord(minor.name, 'min7')
-            except:
+            except Exception:
                 return None
         elif sub_type == 'relative_major':
             try:
                 major = chord.root.transpose(3)
                 return Chord(major.name, 'maj7')
-            except:
+            except Exception:
                 return None
 
         return None

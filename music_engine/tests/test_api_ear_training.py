@@ -1,7 +1,6 @@
 """
 API Integration tests for Ear Training endpoints.
 """
-import pytest
 
 
 class TestEarTrainingAPI:
@@ -15,7 +14,7 @@ class TestEarTrainingAPI:
         assert data['success'] is True
         assert 'types' in data
         assert len(data['types']) >= 6
-        
+
         type_ids = [t['id'] for t in data['types']]
         assert 'note_recognition' in type_ids
         assert 'interval_recognition' in type_ids
@@ -32,7 +31,7 @@ class TestEarTrainingAPI:
         assert data['success'] is True
         assert 'difficulties' in data
         assert len(data['difficulties']) == 3
-        
+
         diff_ids = [d['id'] for d in data['difficulties']]
         assert 'beginner' in diff_ids
         assert 'intermediate' in diff_ids
@@ -183,7 +182,7 @@ class TestEarTrainingAPI:
         start_data = start_resp.get_json()
         session_id = start_data['session_id']
         correct_answer = start_data['current_question']['options'][0]
-        
+
         # Submit answer
         resp = client.post(f'/api/ear-training/session/{session_id}/answer', json={
             'answer': correct_answer
@@ -203,14 +202,14 @@ class TestEarTrainingAPI:
             'count': 2
         })
         session_id = start_resp.get_json()['session_id']
-        
+
         # Answer all questions
         for _ in range(2):
             q_resp = client.post(f'/api/ear-training/session/{session_id}/answer', json={
                 'answer': 'C'  # Some answer
             })
             assert q_resp.status_code == 200
-        
+
         # Get summary
         resp = client.get(f'/api/ear-training/session/{session_id}/summary')
         assert resp.status_code == 200
@@ -229,12 +228,12 @@ class TestEarTrainingAPI:
             'count': 1
         })
         session_id = start_resp.get_json()['session_id']
-        
+
         resp = client.delete(f'/api/ear-training/session/{session_id}')
         assert resp.status_code == 200
         data = resp.get_json()
         assert data['success'] is True
-        
+
         # Session should be gone
         resp = client.get(f'/api/ear-training/session/{session_id}/summary')
         assert resp.status_code == 404

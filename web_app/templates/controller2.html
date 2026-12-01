@@ -71,97 +71,9 @@
     </div>
 </div>
 
-<style>
-    .page-header { text-align: center; margin-bottom: 2rem; }
-    .page-header h1 { font-size: 2rem; margin-bottom: 0.5rem; }
-    .page-header p { color: var(--gray); max-width: 760px; margin: 0 auto; }
 
-    .selection-badge {
-        display: flex; align-items: center; gap: 1rem; justify-content: center;
-        flex-wrap: wrap; padding: 1rem; background: var(--dark); border-radius: 10px;
-        border: 1px solid var(--border);
-    }
-    .sel-label { font-size: 0.8rem; color: var(--gray); text-transform: uppercase; letter-spacing: 0.05em; }
-    .sel-value { font-size: 1.5rem; font-weight: 700; color: var(--light); }
-    .sel-value.root-accent { color: var(--primary); }
-
-    .key-selector { display: flex; gap: 2rem; flex-wrap: wrap; margin-bottom: 2rem; }
-    .key-selector-group { flex: 1 1 260px; }
-    .section-label { display: block; font-weight: 600; color: var(--light); margin-bottom: 0.75rem; font-size: 1rem; }
-
-    .root-picker { display: flex; gap: 0.35rem; flex-wrap: wrap; }
-    .root-btn {
-        width: 46px; height: 46px; border-radius: 8px; cursor: pointer;
-        border: 2px solid rgba(255,255,255,0.08); background: var(--dark); color: var(--light);
-        font-weight: 700; transition: all 0.15s; outline: none;
-    }
-    .root-btn:hover { border-color: rgba(255,255,255,0.3); }
-    .root-btn.active { background: var(--primary); border-color: #fff; color: #fff; }
-
-    .type-picker { display: flex; gap: 0.5rem; }
-    .type-btn {
-        padding: 0.6rem 1.2rem; border-radius: 8px; cursor: pointer; font-weight: 600;
-        border: 2px solid rgba(255,255,255,0.08); background: var(--dark); color: var(--light);
-        transition: all 0.15s; outline: none;
-    }
-    .type-btn:hover { border-color: rgba(255,255,255,0.3); }
-    .type-btn.active { background: var(--secondary); border-color: #fff; color: #fff; }
-
-    .keyboard-section { margin-bottom: 1rem; }
-    .piano-keyboard { display: inline-block; user-select: none; }
-    .piano-keyboard svg { overflow: visible; display: block; }
-    .key { stroke-width: 1; transition: fill 0.1s, opacity 0.15s; }
-    .key.white { fill: url(#whiteKeyGrad); stroke: #ccc; }
-    .key.black { fill: url(#blackKeyGrad); stroke: #111; }
-    .key.in-scale { cursor: pointer; }
-    .key.in-scale:hover { opacity: 0.85; }
-    .key.root-tone { fill: var(--primary) !important; stroke: #4f46e5; cursor: pointer; }
-    .key.out-scale { cursor: not-allowed; opacity: 0.35; }
-    .key-label { fill: #666; font-size: 11px; text-anchor: middle; pointer-events: none; font-weight: 600; }
-    .key-label.black { font-size: 9px; fill: #ccc; }
-    .key-label.out { fill: #999; }
-    .key-label.root { fill: #fff; }
-
-    .chord-pads { display: flex; gap: 0.5rem; flex-wrap: wrap; margin-bottom: 0.5rem; }
-    .chord-pad {
-        flex: 0 0 auto; width: 92px; height: 92px; border-radius: 10px;
-        border: 2px solid rgba(255,255,255,0.06); color: #fff; font-weight: 700;
-        display: flex; flex-direction: column; align-items: center; justify-content: center;
-        gap: 2px; cursor: pointer; transition: all 0.15s; user-select: none; outline: none;
-    }
-    .chord-pad:hover { transform: translateY(-2px); border-color: rgba(255,255,255,0.3); }
-    .chord-pad:active { transform: scale(0.96); }
-    .chord-pad .pad-roman { font-size: 0.62rem; opacity: 0.85; }
-    .chord-pad .pad-sym { font-size: 1.1rem; line-height: 1; }
-    .chord-pad .pad-name { font-size: 0.6rem; opacity: 0.9; text-align: center; line-height: 1.1; }
-
-    .hint { color: var(--gray); font-size: 0.85rem; margin-top: 0.5rem; }
-
-    .progression-list { display: flex; flex-direction: column; gap: 0.5rem; }
-    .prog-item {
-        display: flex; align-items: center; gap: 1rem; justify-content: space-between;
-        padding: 0.75rem 1rem; border-radius: 10px; cursor: pointer;
-        background: var(--dark); border: 1px solid var(--border); transition: all 0.15s;
-    }
-    .prog-item:hover { border-color: var(--primary); transform: translateX(2px); }
-    .prog-romans { font-weight: 700; color: var(--secondary); letter-spacing: 0.05em; }
-    .prog-chords { color: var(--light); font-size: 0.9rem; text-align: right; }
-
-    .sound-feedback { color: var(--primary); font-size: 0.85rem; animation: ping 1.5s infinite; }
-    @keyframes ping { 0% { opacity: 1; } 50% { opacity: 0.4; } 100% { opacity: 1; } }
-
-    @media (max-width: 640px) {
-        .chord-pad { width: 74px; height: 74px; }
-        .sel-value { font-size: 1.2rem; }
-        .prog-item { flex-direction: column; align-items: flex-start; gap: 0.25rem; }
-        .prog-chords { text-align: left; }
-    }
-</style>
-
+<script src="{{ url_for('static', filename='js/controller_common.js') }}"></script>
 <script>
-const ROOT_NOTES = ['C','C#','D','D#','E','F','F#','G','G#','A','A#','B'];
-const OCTAVE = 4;
-
 const DEGREE_ROMANS = ['I','II','III','IV','V','VI','VII'];
 
 const PROGRESSION_PATTERNS = [
@@ -175,19 +87,6 @@ const PROGRESSION_PATTERNS = [
     [5, 6, 1, 4],
 ];
 
-const FAMILY_COLORS = {
-    tonic: '#10b981',
-    subdominant: '#3b82f6',
-    dominant: '#ef4444',
-    other: '#a855f7',
-};
-
-function familyForDegree(degree) {
-    if (degree === 1 || degree === 6 || degree === 3) return 'tonic';
-    if (degree === 2 || degree === 4) return 'subdominant';
-    if (degree === 5 || degree === 7) return 'dominant';
-    return 'other';
-}
 
 class KeyController {
     constructor() {
@@ -253,7 +152,7 @@ class KeyController {
             if (!scaleData.success) throw new Error(scaleData.error);
             if (!chordsData.success) throw new Error(chordsData.error);
 
-            this.scaleNotes = scaleData.scale.notes.map(n => this.stripOctave(n));
+            this.scaleNotes = scaleData.scale.notes.map(n => stripOctave(n));
             this.chords = chordsData.chords || [];
 
             this.renderKeyboard();
@@ -282,7 +181,7 @@ class KeyController {
         const wk = width / 7;
         const inScale = new Set(this.scaleNotes);
 
-        let svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}" style="font-family:Inter,sans-serif;">
+        let svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${width} ${height}" width="100%" style="max-width:${width}px;height:auto;font-family:Inter,sans-serif;">
             <defs>
                 <linearGradient id="whiteKeyGrad" x1="0%" y1="0%" x2="0%" y2="100%">
                     <stop offset="0%" stop-color="#ffffff"/><stop offset="100%" stop-color="#e8e8e8"/>
@@ -326,13 +225,13 @@ class KeyController {
         this.chords.forEach(chord => {
             const degree = chord.degree;
             const roman = this.romanFor(chord);
-            const color = FAMILY_COLORS[familyForDegree(degree)];
+            const color = DEGREE_FAMILY_COLORS[familyForDegree(degree)];
             const btn = document.createElement('button');
             btn.className = 'chord-pad';
             btn.style.background = color;
-            btn.title = `${roman} — ${this.pretty(chord.chord)}`;
+            btn.title = `${roman} — ${prettyChordName(chord.chord)}`;
             btn.innerHTML = `<div class="pad-roman">${roman}</div>
-                <div class="pad-sym">${this.pretty(chord.chord)}</div>
+                <div class="pad-sym">${prettyChordName(chord.chord)}</div>
                 <div class="pad-name">${chord.quality}</div>`;
             btn.addEventListener('click', () => this.playChord(chord));
             pads.appendChild(btn);
@@ -348,7 +247,7 @@ class KeyController {
         PROGRESSION_PATTERNS.forEach(pattern => {
             if (!pattern.every(d => byDegree[d])) return;
             const romans = pattern.map(d => this.romanFor(byDegree[d]));
-            const names = pattern.map(d => this.pretty(byDegree[d].chord));
+            const names = pattern.map(d => prettyChordName(byDegree[d].chord));
             const item = document.createElement('div');
             item.className = 'prog-item';
             item.innerHTML = `<div class="prog-romans">${romans.join(' – ')}</div>
@@ -379,7 +278,7 @@ class KeyController {
 
     playChord(chord) {
         if (!this.audio) return;
-        const clean = chord.notes.map(n => this.stripOctave(n));
+        const clean = chord.notes.map(n => stripOctave(n));
         this.audio.playChord(clean, OCTAVE, 1.0);
         this.showChord(chord);
     }
@@ -392,7 +291,7 @@ class KeyController {
             const chord = byDegree[degree];
             if (!chord) return;
             setTimeout(() => {
-                this.audio.playChord(chord.notes.map(n => this.stripOctave(n)), OCTAVE, 0.9);
+                this.audio.playChord(chord.notes.map(n => stripOctave(n)), OCTAVE, 0.9);
                 this.showChord(chord);
             }, index * 800);
         });
@@ -401,17 +300,11 @@ class KeyController {
     showChord(chord) {
         this.elEmpty.style.display = 'none';
         this.elResult.style.display = 'block';
-        document.getElementById('res-name').textContent = this.pretty(chord.chord);
+        document.getElementById('res-name').textContent = prettyChordName(chord.chord);
         document.getElementById('res-notes').innerHTML = chord.notes
-            .map(n => `<span class="note-tag">${this.stripOctave(n)}</span>`).join('');
+            .map(n => `<span class="note-tag">${stripOctave(n)}</span>`).join('');
         document.getElementById('res-degree').innerHTML =
             `<span class="note-tag">${this.romanFor(chord)} (grado ${chord.degree})</span>`;
-    }
-
-    stripOctave(n) { return String(n).replace(/\d+$/, ''); }
-
-    pretty(name) {
-        return String(name).replace(/(Major|Minor|Diminished|Augmented|Dominant|Suspended)/, ' $1');
     }
 }
 
@@ -425,4 +318,8 @@ document.addEventListener('DOMContentLoaded', async () => {
 
 {% block scripts %}
 <script src="{{ url_for('static', filename='js/audio_manager.js') }}"></script>
+{% endblock %}
+
+{% block styles %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/controller.css') }}">
 {% endblock %}

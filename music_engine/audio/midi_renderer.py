@@ -157,7 +157,7 @@ class MIDITrack:
 class MIDIRenderer:
     """
     MIDI file renderer for generating MIDI files from musical data.
-    
+
     Supports:
     - Single notes
     - Chords (simultaneous notes)
@@ -175,7 +175,7 @@ class MIDIRenderer:
                  time_signature: Tuple[int, int] = DEFAULT_TIME_SIGNATURE):
         """
         Initialize MIDI renderer.
-        
+
         Args:
             tempo: Microseconds per beat (default: 500000 = 120 BPM)
             time_signature: (numerator, denominator) tuple
@@ -203,7 +203,7 @@ class MIDIRenderer:
                 channel: int = DEFAULT_CHANNEL, ticks_per_beat: int = 480):
         """
         Add a single note to a track.
-        
+
         Args:
             track: MIDITrack to add note to
             note: MIDI note number (0-127)
@@ -225,7 +225,7 @@ class MIDIRenderer:
                  channel: int = DEFAULT_CHANNEL, ticks_per_beat: int = 480):
         """
         Add a chord (multiple notes simultaneously) to a track.
-        
+
         Args:
             track: MIDITrack to add chord to
             notes: List of MIDI note numbers
@@ -254,7 +254,7 @@ class MIDIRenderer:
                  channel: int = DEFAULT_CHANNEL, ticks_per_beat: int = 480):
         """
         Add a scale (sequential notes) to a track.
-        
+
         Args:
             track: MIDITrack to add scale to
             notes: List of MIDI note numbers
@@ -282,7 +282,7 @@ class MIDIRenderer:
                        channel: int = DEFAULT_CHANNEL, ticks_per_beat: int = 480):
         """
         Add a chord progression to a track.
-        
+
         Args:
             track: MIDITrack to add progression to
             chords: List of chord note lists (each chord is [root, third, fifth, ...])
@@ -299,10 +299,10 @@ class MIDIRenderer:
     def to_bytes(self, ticks_per_beat: int = 480) -> bytes:
         """
         Generate MIDI file bytes.
-        
+
         Args:
             ticks_per_beat: Resolution (default: 480)
-            
+
         Returns:
             Complete MIDI file as bytes
         """
@@ -324,7 +324,7 @@ class MIDIRenderer:
     def save(self, filepath: str, ticks_per_beat: int = 480):
         """
         Save MIDI file to disk.
-        
+
         Args:
             filepath: Path to save MIDI file
             ticks_per_beat: Resolution
@@ -344,13 +344,13 @@ def create_midi_from_notes(notes: List[int], filepath: Optional[str] = None,
                            duration: float = 1.0, tempo: int = 500000) -> bytes:
     """
     Create a simple MIDI file from a list of note numbers.
-    
+
     Args:
         notes: List of MIDI note numbers
         filepath: Optional path to save file
         duration: Duration of each note in beats
         tempo: Tempo in microseconds per beat
-        
+
     Returns:
         MIDI file bytes
     """
@@ -375,13 +375,13 @@ def create_midi_from_chord(chord_notes: List[int], filepath: Optional[str] = Non
                            duration: float = 2.0, tempo: int = 500000) -> bytes:
     """
     Create a MIDI file from chord notes (played simultaneously).
-    
+
     Args:
         chord_notes: List of MIDI note numbers for the chord
         filepath: Optional path to save file
         duration: Duration of the chord in beats
         tempo: Tempo in microseconds per beat
-        
+
     Returns:
         MIDI file bytes
     """
@@ -403,13 +403,13 @@ def create_midi_from_scale(scale_notes: List[int], filepath: Optional[str] = Non
                           note_duration: float = 1.0, tempo: int = 500000) -> bytes:
     """
     Create a MIDI file from scale notes (played sequentially).
-    
+
     Args:
         scale_notes: List of MIDI note numbers for the scale
         filepath: Optional path to save file
         note_duration: Duration of each note in beats
         tempo: Tempo in microseconds per beat
-        
+
     Returns:
         MIDI file bytes
     """
@@ -433,13 +433,13 @@ def create_midi_from_progression(chord_lists: List[List[int]],
                                  tempo: int = 500000) -> bytes:
     """
     Create a MIDI file from a chord progression.
-    
+
     Args:
         chord_lists: List of chord note lists
         filepath: Optional path to save file
         chord_duration: Duration of each chord in beats
         tempo: Tempo in microseconds per beat
-        
+
     Returns:
         MIDI file bytes
     """

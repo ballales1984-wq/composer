@@ -8,6 +8,8 @@ from flask import Blueprint, jsonify, request
 from music_engine.core.harmony import HarmonyEngine
 from music_engine.models import Chord, Scale
 
+_ENGINE = HarmonyEngine()
+
 # Blueprint name
 BLUEPRINT_NAME = 'analyzer'
 
@@ -18,10 +20,10 @@ bp = Blueprint('analyzer', __name__, url_prefix='/api/analyzer')
 def analyze_input():
     """
     Analyze an input string (chord or scale).
-    
+
     Query parameters:
         input: The chord or scale to analyze (e.g., 'Cmaj7', 'C major')
-    
+
     Returns:
         JSON with analysis results including:
         - type: 'chord' or 'scale'
@@ -32,29 +34,29 @@ def analyze_input():
         - fretboard_positions: positions on guitar fretboard
     """
     input_str = request.args.get('input', '').strip()
-    
+
     if not input_str:
         return jsonify({
             'success': False,
             'error': 'Please provide an input parameter'
         }), 400
-    
+
     try:
-        engine = HarmonyEngine()
+        engine = _ENGINE
         result = engine.analyze_input(input_str)
-        
+
         if not result.get('success', False):
             return jsonify({
                 'success': False,
                 'error': result.get('error', 'Could not parse input')
             }), 400
-        
+
         # Format response
         if result['type'] == 'chord':
             return jsonify(format_chord_result(result))
         else:
             return jsonify(format_scale_result(result))
-            
+
     except Exception as e:
         return jsonify({
             'success': False,
@@ -66,24 +68,24 @@ def analyze_input():
 def analyze_chord():
     """
     Analyze a chord and find compatible scales.
-    
+
     Query parameters:
         root: Root note (e.g., 'C', 'D#')
         quality: Chord quality (e.g., 'maj7', 'min', 'dom7')
-    
+
     Returns:
         JSON with chord analysis and compatible scales
     """
     root = request.args.get('root', 'C')
     quality = request.args.get('quality', 'maj')
-    
+
     try:
         chord = Chord(root, quality)
-        engine = HarmonyEngine()
-        
+        engine = _ENGINE
+
         # Get compatible scales
         compatible = engine.find_compatible_scales(chord)
-        
+
         # Format results
         return jsonify({
             'success': True,
@@ -100,7 +102,7 @@ def analyze_chord():
                 engine._get_chord_positions(chord)
             ),
         })
-        
+
     except Exception as e:
         return jsonify({
             'success': False,
@@ -112,25 +114,25 @@ def analyze_chord():
 def analyze_scale():
     """
     Analyze a scale and find compatible chords.
-    
+
     Query parameters:
         root: Root note (e.g., 'C', 'A')
         type: Scale type (e.g., 'major', 'minor_natural', 'dorian')
-    
+
     Returns:
         JSON with scale analysis and compatible chords
     """
     root = request.args.get('root', 'C')
     scale_type = request.args.get('type', 'major')
-    
+
     try:
         scale = Scale(root, scale_type)
-        engine = HarmonyEngine()
-        
+        engine = _ENGINE
+
         # Get compatible chords
         compatible = engine.find_compatible_chords(scale)
         diatonic = engine._get_diatonic_chords(scale)
-        
+
         # Format results
         return jsonify({
             'success': True,
@@ -149,7 +151,7 @@ def analyze_scale():
                 engine._get_scale_positions(scale)
             ),
         })
-        
+
     except Exception as e:
         return jsonify({
             'success': False,
@@ -161,13 +163,13 @@ def analyze_scale():
 def check_compatibility():
     """
     Check compatibility between a specific chord and scale.
-    
+
     Query parameters:
         chord_root: Root note of chord
         chord_quality: Quality of chord
         scale_root: Root note of scale
         scale_type: Type of scale
-    
+
     Returns:
         JSON with tonal and modal compatibility analysis
     """
@@ -175,16 +177,16 @@ def check_compatibility():
     chord_quality = request.args.get('chord_quality', 'maj7')
     scale_root = request.args.get('scale_root', 'C')
     scale_type = request.args.get('scale_type', 'major')
-    
+
     try:
         chord = Chord(chord_root, chord_quality)
         scale = Scale(scale_root, scale_type)
-        engine = HarmonyEngine()
-        
+        engine = _ENGINE
+
         # Get compatibility analysis
         tonal = engine.tonal_compatibility(chord, scale)
         modal = engine.modal_compatibility(chord, scale)
-        
+
         return jsonify({
             'success': True,
             'chord': chord.name,
@@ -200,7 +202,7 @@ def check_compatibility():
                 'tension_score': modal['tension_score'],
             },
         })
-        
+
     except Exception as e:
         return jsonify({
             'success': False,
@@ -212,34 +214,34 @@ def check_compatibility():
 def scales_for_chord():
     """
     Get all scales compatible with a chord.
-    
+
     Query parameters:
         root: Root note of chord
         quality: Quality of chord
-    
+
     Returns:
         JSON with list of compatible scales
     """
     root = request.args.get('root', 'C')
     quality = request.args.get('quality', 'maj')
-    
+
     try:
         chord = Chord(root, quality)
-        engine = HarmonyEngine()
-        
+        engine = _ENGINE
+
         # Get tonal scales
         tonal_scales = engine.get_tonal_scales(chord)
-        
+
         # Get modal scales
         modal_scales = engine.get_modal_scales(chord)
-        
+
         return jsonify({
             'success': True,
             'chord': chord.name,
             'tonal_scales': format_scales_list(tonal_scales),
             'modal_scales': format_scales_list(modal_scales[:5]),
         })
-        
+
     except Exception as e:
         return jsonify({
             'success': False,
@@ -251,30 +253,40 @@ def scales_for_chord():
 def chords_for_scale():
     """
     Get all chords compatible with a scale.
-    
+
     Query parameters:
         root: Root note of scale
         type: Type of scale
-    
+
     Returns:
         JSON with list of compatible chords
     """
     root = request.args.get('root', 'C')
     scale_type = request.args.get('type', 'major')
-    
+
     try:
         scale = Scale(root, scale_type)
-        engine = HarmonyEngine()
-        
+        engine = _ENGINE
+
         # Get compatible chords
         chords = engine.find_compatible_chords(scale)
-        
+
         return jsonify({
             'success': True,
             'scale': scale.name,
-            'diatonic_chords': chords[:14],  # 7 triads + 7 seventh chords
+            'diatonic_chords': [
+                {
+                    'name': c.get('chord_name'),
+                    'degree': c.get('degree'),
+                    'roman': c.get('roman'),
+                    'function': c.get('function'),
+                    'notes': [n.name for n in c['chord'].notes] if c.get('chord') else [],
+                    'quality': c['chord'].quality if c.get('chord') else None,
+                }
+                for c in chords[:14]
+            ],
         })
-        
+
     except Exception as e:
         return jsonify({
             'success': False,
@@ -288,45 +300,45 @@ def chords_for_scale():
 def realtime_analyze():
     """
     Analyze notes in real-time.
-    
+
     Request body:
         notes: Array of note objects or MIDI numbers
         timeout: Optional timeout in ms (default 500)
-    
+
     Returns:
         JSON with real-time analysis
     """
     data = request.get_json() or {}
     notes_input = data.get('notes', [])
     timeout = data.get('timeout', 500)
-    
+
     if not notes_input:
         return jsonify({
             'success': False,
             'error': 'Please provide notes to analyze'
         }), 400
-    
+
     try:
-        engine = HarmonyEngine()
-        
+        engine = _ENGINE
+
         # Parse notes (can be MIDI numbers or note names)
         parsed_notes = _parse_notes(notes_input)
-        
+
         if not parsed_notes:
             return jsonify({
                 'success': False,
                 'error': 'Could not parse notes'
             }), 400
-        
+
         # Get note information
         note_info = _get_note_info(parsed_notes)
-        
+
         # Try to detect chord
         chord_result = _detect_chord_from_notes(parsed_notes, engine)
-        
+
         # Try to suggest scales
         scale_result = _suggest_scales_from_notes(parsed_notes, engine)
-        
+
         return jsonify({
             'success': True,
             'notes': note_info,
@@ -334,7 +346,7 @@ def realtime_analyze():
             'suggested_scales': scale_result,
             'timeout_ms': timeout,
         })
-        
+
     except Exception as e:
         return jsonify({
             'success': False,
@@ -346,39 +358,39 @@ def realtime_analyze():
 def detect_chord_from_notes():
     """
     Detect chord from an array of notes.
-    
+
     Request body:
         notes: Array of note names or MIDI numbers
-    
+
     Returns:
         JSON with detected chord information
     """
     data = request.get_json() or {}
     notes_input = data.get('notes', [])
-    
+
     if not notes_input:
         return jsonify({
             'success': False,
             'error': 'Please provide notes'
         }), 400
-    
+
     try:
-        engine = HarmonyEngine()
+        engine = _ENGINE
         parsed_notes = _parse_notes(notes_input)
-        
+
         if not parsed_notes:
             return jsonify({
                 'success': False,
                 'error': 'Could not parse notes'
             }), 400
-        
+
         result = _detect_chord_from_notes(parsed_notes, engine)
-        
+
         return jsonify({
             'success': True,
             'result': result,
         })
-        
+
     except Exception as e:
         return jsonify({
             'success': False,
@@ -390,39 +402,39 @@ def detect_chord_from_notes():
 def suggest_scales_from_notes():
     """
     Suggest scales from an array of notes.
-    
+
     Request body:
         notes: Array of note names or MIDI numbers
-    
+
     Returns:
         JSON with suggested scales
     """
     data = request.get_json() or {}
     notes_input = data.get('notes', [])
-    
+
     if not notes_input:
         return jsonify({
             'success': False,
             'error': 'Please provide notes'
         }), 400
-    
+
     try:
-        engine = HarmonyEngine()
+        engine = _ENGINE
         parsed_notes = _parse_notes(notes_input)
-        
+
         if not parsed_notes:
             return jsonify({
                 'success': False,
                 'error': 'Could not parse notes'
             }), 400
-        
+
         result = _suggest_scales_from_notes(parsed_notes, engine)
-        
+
         return jsonify({
             'success': True,
             'scales': result,
         })
-        
+
     except Exception as e:
         return jsonify({
             'success': False,
@@ -436,7 +448,7 @@ def format_chord_result(result):
     """Format chord analysis result for JSON response."""
     tonal = result.get('compatible_scales', {}).get('tonal_scales', [])
     modal = result.get('compatible_scales', {}).get('modal_scales', [])
-    
+
     return {
         'success': True,
         'type': 'chord',
@@ -496,7 +508,7 @@ def format_scales_list(scales):
                     'root': scale.root.name,
                     'type': scale.scale_type,
                     'notes': scale.note_names,
-                    'score': item.get('compatibility', {}).get('score', 
+                    'score': item.get('compatibility', {}).get('score',
                            item.get('modal_compatibility', {}).get('tension_score', 100)),
                 })
         elif hasattr(item, 'name'):
@@ -538,7 +550,7 @@ def format_fretboard_positions(positions):
     """Format fretboard positions for JSON response."""
     if not positions:
         return {}
-    
+
     formatted = {}
     for note, pos_list in positions.items():
         formatted[note] = [
@@ -559,17 +571,17 @@ def _get_note_class():
 def _parse_notes(notes_input):
     """
     Parse notes from various input formats.
-    
+
     Args:
         notes_input: List of MIDI numbers, note names, or note objects
-        
+
     Returns:
         List of Note objects
     """
     Note = _get_note_class()
-    
+
     parsed = []
-    
+
     for note_input in notes_input:
         if isinstance(note_input, int):
             # MIDI number
@@ -581,13 +593,13 @@ def _parse_notes(notes_input):
             try:
                 note = Note(note_input)
                 parsed.append(note)
-            except:
+            except Exception:
                 # Try parsing as MIDI
                 try:
                     note = Note.from_midi(int(note_input))
                     if note:
                         parsed.append(note)
-                except:
+                except Exception:
                     pass
         elif isinstance(note_input, dict):
             # Note object with 'name' or 'midi' key
@@ -599,19 +611,19 @@ def _parse_notes(notes_input):
                 try:
                     note = Note(note_input['name'])
                     parsed.append(note)
-                except:
+                except Exception:
                     pass
-    
+
     return parsed
 
 
 def _get_note_info(notes):
     """
     Get detailed information about notes.
-    
+
     Args:
         notes: List of Note objects
-        
+
     Returns:
         List of note information dictionaries
     """
@@ -628,26 +640,26 @@ def _get_note_info(notes):
 def _detect_chord_from_notes(notes, engine):
     """
     Detect chord from an array of notes.
-    
+
     Args:
         notes: List of Note objects
         engine: HarmonyEngine instance
-        
+
     Returns:
         Dictionary with detected chord information
     """
     Note = _get_note_class()
-    
+
     if len(notes) < 3:
         return {
             'detected': False,
             'reason': 'Need at least 3 notes to detect chord',
             'notes': [n.name for n in notes],
         }
-    
+
     # Get unique semitones (within one octave)
     semitones = sorted(set(n.semitone % 12 for n in notes))
-    
+
     # Try to match against known chord patterns
     chord_patterns = {
         # Major triads
@@ -676,33 +688,33 @@ def _detect_chord_from_notes(notes, engine):
         (0, 4, 7, 9): ('6', 'Major 6th'),
         (0, 3, 7, 9): ('min6', 'Minor 6th'),
     }
-    
+
     # Try to find matching pattern
     for pattern, (quality, quality_name) in chord_patterns.items():
         if _pattern_matches(semitones, pattern):
             # Found a match, now determine the root
             root_semitone = pattern[0]
-            
+
             # Find the actual root in the played notes
             possible_roots = [n.semitone % 12 for n in notes]
-            
+
             # Try each note as potential root
             for root_semitone in possible_roots:
                 # Calculate intervals from this root
                 intervals = tuple(sorted((s - root_semitone) % 12 for s in semitones))
-                
+
                 if intervals == pattern or intervals == _normalize_pattern(pattern):
                     # Found the root
                     root_note = Note.from_midi(60 + root_semitone)
-                    
+
                     try:
                         chord = Chord(root_note.name.replace('b', '#').replace('#b', '').replace('##', '#'), quality)
-                        
+
                         # Check how many notes match
                         chord_semitones = set(chord.semitones)
                         played_semitones = set(semitones)
                         match_count = len(chord_semitones.intersection(played_semitones))
-                        
+
                         return {
                             'detected': True,
                             'chord': chord.name,
@@ -714,9 +726,9 @@ def _detect_chord_from_notes(notes, engine):
                             'match_score': match_count / len(chord_semitones) * 100,
                             'inversion': _detect_inversion(notes, chord),
                         }
-                    except:
+                    except Exception:
                         pass
-    
+
     # Try with different root positions (inversions)
     for i in range(len(semitones)):
         rotated = tuple(sorted(((s - semitones[i]) % 12 for s in semitones)))
@@ -736,9 +748,9 @@ def _detect_chord_from_notes(notes, engine):
                         'match_score': 100,
                         'inversion': i,
                     }
-                except:
+                except Exception:
                     pass
-    
+
     return {
         'detected': False,
         'reason': 'Could not identify chord pattern',
@@ -760,65 +772,62 @@ def _normalize_pattern(pattern):
 def _detect_inversion(notes, chord):
     """Detect chord inversion from played notes."""
     Note = _get_note_class()
-    
+
     if len(notes) < 3:
         return 0
-    
+
     # Get bass note (lowest)
     bass_midi = min(n.midi for n in notes)
     bass_note = Note.from_midi(bass_midi)
-    
+
     # Check if bass matches chord root
     if bass_note.semitone % 12 == chord.root.semitone:
         return 0  # Root position
-    
+
     # Check inversions
     chord_notes_sorted = sorted(chord.semitones)
     bass_semitone = bass_note.semitone % 12
-    
+
     for i, note in enumerate(chord_notes_sorted):
         if bass_semitone == note:
             return i
-    
+
     return 0
 
 
 def _suggest_scales_from_notes(notes, engine):
     """
     Suggest scales based on played notes.
-    
+
     Args:
         notes: List of Note objects
         engine: HarmonyEngine instance
-        
+
     Returns:
         List of suggested scales with match scores
     """
     if not notes:
         return []
-    
+
     # Get unique semitones
     semitones = set(n.semitone % 12 for n in notes)
-    
-    # Get all note names
-    note_names = [n.name for n in notes]
-    
+
     results = []
-    
+
     # Try common scale types
-    scale_types = ['major', 'minor_natural', 'dorian', 'mixolydian', 'lydian', 
+    scale_types = ['major', 'minor_natural', 'dorian', 'mixolydian', 'lydian',
                   'pentatonic_major', 'pentatonic_minor', 'blues_minor']
-    
+
     for root in ['C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B']:
         for scale_type in scale_types:
             try:
                 scale = Scale(root, scale_type)
                 scale_semitones = set(scale.semitones)
-                
+
                 # Calculate match score
                 matching = len(semitones.intersection(scale_semitones))
                 score = (matching / len(semitones)) * 100 if semitones else 0
-                
+
                 # Add scale if there's a reasonable match
                 if score >= 30:
                     # Check if it's a proper match
@@ -830,12 +839,12 @@ def _suggest_scales_from_notes(notes, engine):
                         'match_score': round(score, 1),
                         'matching_notes': list(semitones.intersection(scale_semitones)),
                     })
-            except:
+            except Exception:
                 continue
-    
+
     # Sort by score and return top results
     results.sort(key=lambda x: x['match_score'], reverse=True)
-    
+
     # Remove duplicates and return top 10
     seen = set()
     unique_results = []
@@ -844,6 +853,6 @@ def _suggest_scales_from_notes(notes, engine):
         if key not in seen:
             seen.add(key)
             unique_results.append(r)
-    
+
     return unique_results[:10]
 

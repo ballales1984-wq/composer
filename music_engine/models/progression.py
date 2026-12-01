@@ -5,12 +5,15 @@ This module defines the Progression class, which represents musical chord
 progressions and their harmonic analysis.
 """
 
-from typing import Dict, List, Optional, Set, Union
+from typing import TYPE_CHECKING, Dict, List, Optional, Set, Union
 
 from music_engine.exceptions import InvalidProgressionError
 
 from .chord import Chord
 from .note import Note
+
+if TYPE_CHECKING:
+    from .scale import Scale
 
 
 class Progression:
@@ -81,7 +84,7 @@ class Progression:
     def name(self) -> str:
         """
         Get the progression name based on chord names.
-        
+
         Returns:
             String representation of the progression
         """
@@ -363,10 +366,10 @@ class Progression:
     def to_music21(self):
         """
         Convert this Progression to a music21 stream.
-        
+
         Returns:
             music21.stream.Stream object
-            
+
         Requires:
             music21 library (pip install music21)
         """
@@ -377,10 +380,10 @@ class Progression:
     def from_music21(cls, m21_stream):
         """
         Create a Progression from a music21 stream.
-        
+
         Args:
             m21_stream: music21.stream.Stream object
-            
+
         Returns:
             Progression object
         """
@@ -390,10 +393,10 @@ class Progression:
     def to_mingus(self):
         """
         Convert this Progression to a mingus Progressions.
-        
+
         Returns:
             mingus.containers.Progressions object
-            
+
         Requires:
             mingus library (pip install mingus)
         """
@@ -404,11 +407,11 @@ class Progression:
     def from_mingus(cls, mingus_progression, key: str = 'C'):
         """
         Create a Progression from a mingus Progressions.
-        
+
         Args:
             mingus_progression: mingus.containers.Progressions object
             key: Key for the progression
-            
+
         Returns:
             Progression object
         """
@@ -429,11 +432,11 @@ class Progression:
     def from_roman_numerals(cls, roman_numerals: List[str], key: str = 'C'):
         """
         Create a Progression from Roman numeral strings.
-        
+
         Args:
             roman_numerals: List of roman numeral strings (e.g., ['I', 'IV', 'V'])
             key: Key for the progression (e.g., 'C', 'Am')
-            
+
         Returns:
             Progression object
         """

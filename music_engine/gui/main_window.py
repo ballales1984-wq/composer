@@ -272,13 +272,13 @@ class MusicTheoryGUI(ctk.CTk):
 
         # Try to add tooltips to tab buttons (if supported by CTkTabview)
         try:
-            for tab_name, tooltip in tab_tooltips.items():
+            for tab_name, _tooltip in tab_tooltips.items():
                 # This might not work with current CTkTabview, but we try
                 tab_button = getattr(self.tabview, f"_tab_{tab_name.replace(' ', '_').lower()}", None)
                 if tab_button:
                     # Add tooltip if possible
                     pass  # CTkTabview might not support direct tooltips
-        except:
+        except Exception:
             pass  # Tooltips might not be supported
 
     def _connect_components(self):

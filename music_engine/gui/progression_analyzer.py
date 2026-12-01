@@ -274,7 +274,7 @@ class ProgressionAnalyzer(ctk.CTkFrame):
             analysis_window.geometry(f"+{x}+{y}")
 
             # Create dashboard
-            dashboard = AnalyticsVisualizer.create_analytics_dashboard(
+            AnalyticsVisualizer.create_analytics_dashboard(
                 analysis_window, self.current_progression, width=850, height=600
             )
 

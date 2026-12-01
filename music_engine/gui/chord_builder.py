@@ -385,7 +385,7 @@ class ChordBuilder(ctk.CTkFrame):
                 return "\n".join([f"- {ext}" for ext in extensions])
             else:
                 return "No common extensions available"
-        except:
+        except Exception:
             return "Extensions not available for this chord type"
 
     def set_fretboard_callback(self, callback):
@@ -396,7 +396,7 @@ class ChordBuilder(ctk.CTkFrame):
         """Show current chord on fretboard."""
         if self.current_chord and self.fretboard_callback:
             try:
-                chord_notes = [note for note in self.current_chord.notes]
+                chord_notes = list(self.current_chord.notes)
                 root_note = self.current_chord.root
                 self.fretboard_callback(chord_notes, root_note)
             except Exception as e:

@@ -250,7 +250,6 @@ class HarmonicAnalyzer:
         for chord in chords:
             root_name = chord.root.name
             # Handle different octaves
-            root_letter = root_name[0]
             if len(root_name) > 1 and root_name[1] in ['#', 'b']:
                 root_key = root_name[:2]
             else:
@@ -368,7 +367,7 @@ class HarmonicAnalyzer:
         note_density = len(all_notes) / 12  # Proportion of chromatic scale used
 
         # Chord variety
-        qualities = set(chord.quality for chord in chords)
+        qualities = {chord.quality for chord in chords}
         chord_variety = len(qualities) / len(HarmonicAnalyzer.CHORD_TENSION)
 
         # Rhythmic complexity (assuming equal duration for now)

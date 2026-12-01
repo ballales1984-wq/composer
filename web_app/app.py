@@ -2,9 +2,6 @@ import os
 
 from flask import Flask, render_template, jsonify, send_from_directory
 from flask_cors import CORS
-import music_engine
-from music_engine.core import scales, chords, harmony
-from music_engine.models import Scale, Chord, Progression
 
 # Import Swagger config
 from music_engine.api.swagger_config import init_swagger

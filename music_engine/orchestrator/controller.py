@@ -17,7 +17,7 @@ from .solver import ChordSolver, ConflictResolver, ScaleSolver
 class InputController:
     """
     Handles various input types and converts them to internal representations.
-    
+
     Supports:
     - Chord strings (Cmaj7, Dm7, G7)
     - Scale strings (C major, A minor)
@@ -34,11 +34,11 @@ class InputController:
     def parse_input(self, input_str: str, context: Optional[Dict] = None) -> Dict:
         """
         Parse any input string and return structured data.
-        
+
         Args:
             input_str: The input to parse (chord, scale, progression)
             context: Optional context (genre, key, etc.)
-            
+
         Returns:
             Dictionary with parsed data and metadata
         """
@@ -58,9 +58,6 @@ class InputController:
         progression_result = self._try_parse_progression(input_str)
         if progression_result:
             return progression_result
-
-        # Try detecting genre from input
-        genre = self.genre_detector.detect_from_input(input_str)
 
         return {
             'success': False,
@@ -179,7 +176,7 @@ class InputController:
 class OutputFormatter:
     """
     Formats suggestions and results for various output types.
-    
+
     Supports:
     - JSON responses (for API)
     - Human-readable text
@@ -190,11 +187,11 @@ class OutputFormatter:
     def format_suggestions(suggestions: Dict, output_type: str = 'json') -> Union[Dict, str]:
         """
         Format suggestions for output.
-        
+
         Args:
             suggestions: The suggestions dictionary
             output_type: Format type ('json', 'text', 'visual')
-            
+
         Returns:
             Formatted output
         """
@@ -268,7 +265,7 @@ class OutputFormatter:
 class Coordinator:
     """
     Main coordinator that orchestrates all modules.
-    
+
     Coordinates:
     - Input handling
     - Engine processing
@@ -294,11 +291,11 @@ class Coordinator:
     def process(self, input_str: str, context: Optional[Dict] = None) -> Dict:
         """
         Process input and generate comprehensive output.
-        
+
         Args:
             input_str: Input to process
             context: Optional context (genre, key, etc.)
-            
+
         Returns:
             Comprehensive result dictionary
         """
@@ -471,11 +468,11 @@ class Coordinator:
     def suggest_for_context(self, current: str, context: Dict) -> Dict:
         """
         Get suggestions based on current context.
-        
+
         Args:
             current: Current chord or scale
             context: Context including key, genre, etc.
-            
+
         Returns:
             Suggestions dictionary
         """

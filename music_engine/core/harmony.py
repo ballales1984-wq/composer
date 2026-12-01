@@ -18,13 +18,13 @@ from music_engine.models.scale import Scale
 class HarmonyEngine:
     """
     Engine for analyzing harmonic relationships between chords and scales.
-    
+
     Provides methods for:
     - Tonal compatibility analysis
     - Modal compatibility analysis
     - Finding compatible scales for a chord
     - Finding compatible chords for a scale
-    
+
     Examples:
         >>> engine = HarmonyEngine()
         >>> engine.find_compatible_scales(Chord('C', 'maj7'))
@@ -117,21 +117,21 @@ class HarmonyEngine:
     def tonal_compatibility(self, chord: Chord, scale: Scale) -> Dict:
         """
         Analyze tonal compatibility between a chord and a scale.
-        
+
         Tonal compatibility is based on:
         - The root of the chord being in the scale
         - All chord tones being available in the scale
         - Diatonic function of the chord within the scale
-        
+
         Args:
             chord: The chord to analyze
             scale: The scale to check against
-            
+
         Returns:
             Dictionary with compatibility analysis
         """
         # Get chord intervals (semitones modulo 12)
-        chord_semitones = set(s % 12 for s in chord.semitones)
+        chord_semitones = {s % 12 for s in chord.semitones}
         # Get scale intervals
         scale_semitones = set(scale.semitones)
 
@@ -182,10 +182,10 @@ class HarmonyEngine:
     def get_tonal_scales(self, chord: Chord) -> List[Dict]:
         """
         Get scales that are tonally compatible with a chord.
-        
+
         Args:
             chord: The chord to find compatible scales for
-            
+
         Returns:
             List of dictionaries with scale and compatibility info
         """
@@ -236,16 +236,16 @@ class HarmonyEngine:
     def modal_compatibility(self, chord: Chord, scale: Scale) -> Dict:
         """
         Analyze modal compatibility between a chord and a scale.
-        
+
         Modal compatibility focuses on:
         - Characteristic intervals of the mode
         - Color tones and extensions
         - Modal interchange possibilities
-        
+
         Args:
             chord: The chord to analyze
             scale: The scale to check against
-            
+
         Returns:
             Dictionary with modal compatibility analysis
         """
@@ -300,12 +300,12 @@ class HarmonyEngine:
     def get_modal_scales(self, chord: Chord) -> List[Dict]:
         """
         Get scales that are modally compatible with a chord.
-        
+
         This includes modal interchange - using chords from parallel modes.
-        
+
         Args:
             chord: The chord to find modally compatible scales for
-            
+
         Returns:
             List of dictionaries with scale and modal compatibility info
         """
@@ -344,7 +344,7 @@ class HarmonyEngine:
                             'modal_compatibility': modal_comp,
                             'interchange': True,
                         })
-                    except:
+                    except Exception:
                         continue
             except Exception:
                 continue
@@ -359,12 +359,12 @@ class HarmonyEngine:
     def find_compatible_scales(self, chord: Chord) -> Dict:
         """
         Find all compatible scales for a chord.
-        
+
         Combines tonal and modal analysis.
-        
+
         Args:
             chord: The chord to analyze
-            
+
         Returns:
             Dictionary with tonal and modal compatible scales
         """
@@ -392,10 +392,10 @@ class HarmonyEngine:
     def find_compatible_chords(self, scale: Scale) -> List[Dict]:
         """
         Find all chords that are compatible with a scale.
-        
+
         Args:
             scale: The scale to analyze
-            
+
         Returns:
             List of compatible chords with their function
         """
@@ -429,7 +429,7 @@ class HarmonyEngine:
                     'function': self._get_chord_function(degree, triad.quality),
                     'in_scale': in_scale,
                 })
-            except:
+            except Exception:
                 continue
 
         # Add seventh chords
@@ -449,7 +449,7 @@ class HarmonyEngine:
                             'quality': quality,
                             'in_scale': True,
                         })
-                except:
+                except Exception:
                     continue
 
         return results
@@ -480,10 +480,10 @@ class HarmonyEngine:
     def analyze_input(self, input_str: str) -> Dict:
         """
         Analyze an input string that could be a chord or a scale.
-        
+
         Args:
             input_str: Input like 'Cmaj7', 'C major', 'A minor', etc.
-            
+
         Returns:
             Dictionary with analysis results
         """
@@ -662,7 +662,7 @@ class HarmonyEngine:
                 # Add seventh chord
                 seventh = scale.get_chord(degree, 'maj7' if degree in [1, 4, 5] else 'min7')
                 chords[-1]['seventh'] = seventh.name
-            except:
+            except Exception:
                 continue
 
         return chords
@@ -672,10 +672,10 @@ class HarmonyEngine:
     def _get_root_name(self, chord: Chord) -> str:
         """
         Get the root note name without octave from a chord.
-        
+
         Args:
             chord: The chord to get root from
-            
+
         Returns:
             Root note name without octave (e.g., 'C' not 'C4')
         """
@@ -685,10 +685,10 @@ class HarmonyEngine:
     def _get_note_name_without_octave(self, note) -> str:
         """
         Get note name without octave.
-        
+
         Args:
             note: Note object or note name string
-            
+
         Returns:
             Note name without octave
         """

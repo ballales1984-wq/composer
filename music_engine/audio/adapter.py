@@ -33,24 +33,24 @@ from music_engine.audio.synthesizer import Synthesizer, WaveformType
 class AudioAdapter:
     """
     Main adapter for audio playback and MIDI generation.
-    
+
     This class provides easy-to-use methods for playing Chord, Scale,
     and Progression objects directly.
-    
+
     Example usage:
         >>> from music_engine.models import Chord, Scale
         >>> from music_engine.audio import AudioAdapter
-        >>> 
+        >>>
         >>> adapter = AudioAdapter()
-        >>> 
+        >>>
         >>> # Play a chord
         >>> chord = Chord('C', 'maj')
         >>> adapter.play_chord(chord)
-        >>> 
+        >>>
         >>> # Play a scale
         >>> scale = Scale('C', 'major')
         >>> adapter.play_scale(scale)
-        >>> 
+        >>>
         >>> # Generate MIDI
         >>> midi_bytes = adapter.chord_to_midi(chord)
     """
@@ -58,7 +58,7 @@ class AudioAdapter:
     def __init__(self, sample_rate: int = 44100, waveform: str = 'sine'):
         """
         Initialize the audio adapter.
-        
+
         Args:
             sample_rate: Audio sample rate in Hz
             waveform: Default waveform type ('sine', 'square', 'sawtooth', 'triangle')
@@ -88,7 +88,7 @@ class AudioAdapter:
                   async_play: bool = True):
         """
         Play a single note.
-        
+
         Args:
             note: Note object from music_engine.models
             duration: Duration in seconds
@@ -104,7 +104,7 @@ class AudioAdapter:
                      waveform: Optional[str] = None, amplitude: float = 0.5):
         """
         Generate audio samples for a single note.
-        
+
         Returns:
             Numpy array of audio samples
         """
@@ -115,13 +115,13 @@ class AudioAdapter:
                     duration: float = 1.0, tempo: int = 500000):
         """
         Generate MIDI file for a single note.
-        
+
         Args:
             note: Note object
             filepath: Optional path to save MIDI file
             duration: Note duration in beats
             tempo: Tempo in microseconds per beat
-            
+
         Returns:
             MIDI file bytes
         """
@@ -135,7 +135,7 @@ class AudioAdapter:
                   async_play: bool = True):
         """
         Play a chord (simultaneous notes).
-        
+
         Args:
             chord: Chord object from music_engine.models
             duration: Duration in seconds
@@ -152,7 +152,7 @@ class AudioAdapter:
                            async_play: bool = True):
         """
         Play a chord as an arpeggio (sequential notes).
-        
+
         Args:
             chord: Chord object
             note_duration: Duration of each note
@@ -168,7 +168,7 @@ class AudioAdapter:
                       waveform: Optional[str] = None, amplitude: float = 0.3):
         """
         Generate audio samples for a chord.
-        
+
         Returns:
             Numpy array of audio samples
         """
@@ -179,13 +179,13 @@ class AudioAdapter:
                      duration: float = 2.0, tempo: int = 500000):
         """
         Generate MIDI file for a chord.
-        
+
         Args:
             chord: Chord object
             filepath: Optional path to save MIDI file
             duration: Chord duration in beats
             tempo: Tempo in microseconds per beat
-            
+
         Returns:
             MIDI file bytes
         """
@@ -200,7 +200,7 @@ class AudioAdapter:
                   async_play: bool = True):
         """
         Play a scale (sequential notes).
-        
+
         Args:
             scale: Scale object from music_engine.models
             note_duration: Duration of each note in seconds
@@ -223,7 +223,7 @@ class AudioAdapter:
                              async_play: bool = True):
         """
         Play a scale descending.
-        
+
         Args:
             scale: Scale object
             note_duration: Duration of each note
@@ -242,7 +242,7 @@ class AudioAdapter:
                       waveform: Optional[str] = None, amplitude: float = 0.5):
         """
         Generate audio samples for a scale.
-        
+
         Returns:
             Numpy array of audio samples
         """
@@ -253,13 +253,13 @@ class AudioAdapter:
                      note_duration: float = 1.0, tempo: int = 500000):
         """
         Generate MIDI file for a scale.
-        
+
         Args:
             scale: Scale object
             filepath: Optional path to save MIDI file
             note_duration: Duration of each note in beats
             tempo: Tempo in microseconds per beat
-            
+
         Returns:
             MIDI file bytes
         """
@@ -273,7 +273,7 @@ class AudioAdapter:
                         async_play: bool = True):
         """
         Play a chord progression.
-        
+
         Args:
             progression: Progression object from music_engine.models
             chord_duration: Duration of each chord in seconds
@@ -310,7 +310,7 @@ class AudioAdapter:
                                     async_play: bool = True):
         """
         Play a progression as arpeggios.
-        
+
         Args:
             progression: Progression object
             note_duration: Duration of each note
@@ -335,13 +335,13 @@ class AudioAdapter:
                            tempo: int = 500000):
         """
         Generate MIDI file for a chord progression.
-        
+
         Args:
             progression: Progression object
             filepath: Optional path to save MIDI file
             chord_duration: Duration of each chord in beats
             tempo: Tempo in microseconds per beat
-            
+
         Returns:
             MIDI file bytes
         """
@@ -380,7 +380,7 @@ class AudioAdapter:
 
 
 # Import numpy for internal use
-import numpy as np
+import numpy as np  # noqa: E402
 
 # ==================== Convenience Functions ====================
 
@@ -390,11 +390,11 @@ _adapter = None
 def get_adapter(sample_rate: int = 44100, waveform: str = 'sine') -> AudioAdapter:
     """
     Get the global audio adapter instance.
-    
+
     Args:
         sample_rate: Sample rate
         waveform: Default waveform type
-        
+
     Returns:
         AudioAdapter instance
     """

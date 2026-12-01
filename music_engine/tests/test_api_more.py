@@ -67,7 +67,13 @@ class TestAnalyzerAPI:
     def test_chords_for_scale(self, client):
         """Test GET /api/analyzer/chords/for-scale."""
         resp = client.get('/api/analyzer/chords/for-scale?root=C&type=major')
-        assert resp.status_code in (200, 400, 500)
+        assert resp.status_code == 200
+        data = resp.get_json()
+        assert data['success'] is True
+        assert len(data['diatonic_chords']) == 7
+        first = data['diatonic_chords'][0]
+        assert first['roman'] == 'I'
+        assert first['notes'] == ['C4', 'E4', 'G4']
 
     def test_realtime_analyze(self, client):
         """Test POST /api/analyzer/realtime/analyze."""

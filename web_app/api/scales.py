@@ -4,9 +4,9 @@ REST API endpoints for scale operations.
 """
 from flask import Blueprint, jsonify, request
 from flasgger import swag_from
-from music_engine.models import Scale, Note
+from music_engine.models import Scale
 from music_engine.api.schemas import (
-    ScaleRequest, ScaleTransposeRequest, ScaleResponse, ScaleListResponse
+    ScaleRequest, ScaleTransposeRequest
 )
 
 # Blueprint name
@@ -67,7 +67,7 @@ def get_scale():
     try:
         # Validate with Pydantic
         validated = ScaleRequest(root=root, type=scale_type, octaves=octaves)
-        
+
         scale = Scale(validated.root, validated.type, validated.octaves)
 
         # Generate degrees data
@@ -161,10 +161,10 @@ def transpose_scale():
     try:
         # Validate with Pydantic
         validated = ScaleTransposeRequest(root=root, type=scale_type, semitones=semitones)
-        
+
         scale = Scale(validated.root, validated.type)
         transposed = scale.transpose(validated.semitones)
-        
+
         return jsonify({
             'success': True,
             'original': {'root': scale.root.name, 'notes': [n.name for n in scale.notes]},
@@ -216,7 +216,7 @@ def get_scale_chords():
     try:
         # Validate with Pydantic
         validated = ScaleRequest(root=root, type=scale_type, octaves=1)
-        
+
         scale = Scale(validated.root, validated.type)
         chords = []
         for degree in range(1, 8):
@@ -228,7 +228,7 @@ def get_scale_chords():
                     'quality': triad.quality,
                     'notes': [n.name for n in triad.notes],
                 })
-            except:
+            except Exception:
                 pass
         return jsonify({'success': True, 'scale': scale.name, 'chords': chords})
     except Exception as e:

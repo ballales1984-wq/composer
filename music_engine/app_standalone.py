@@ -398,7 +398,7 @@ class SimpleAudioPlayer:
                 return note_freqs[note] * (2 ** (octave - 4))
 
             return None
-        except:
+        except Exception:
             return None
 
     def _apply_envelope(self, t, duration):
@@ -583,7 +583,7 @@ class MIDIManager:
                     try:
                         self.midi_port = mido.open_output(self.available_ports[0])
                         print(f"MIDI port opened: {self.available_ports[0]}")
-                    except:
+                    except Exception:
                         print("Could not open default MIDI port")
                         self.midi_port = None
                 else:
@@ -629,7 +629,7 @@ class MIDIManager:
                 try:
                     off_msg = mido.Message('note_off', note=midi_note_number, velocity=0)
                     self.midi_port.send(off_msg)
-                except:
+                except Exception:
                     pass
 
             threading.Timer(duration, note_off).start()
@@ -656,7 +656,7 @@ class MIDIManager:
         if self.midi_port:
             try:
                 self.midi_port.close()
-            except:
+            except Exception:
                 pass
             self.midi_port = None
 
@@ -1043,7 +1043,7 @@ class MusicTheoryApp(ctk.CTk):
         # Set window icon (if available)
         try:
             self.iconbitmap("music_icon.ico")
-        except:
+        except Exception:
             pass
 
         # Initialize tooltip system

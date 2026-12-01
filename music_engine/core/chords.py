@@ -10,7 +10,7 @@ This module provides functions and classes for building all types of musical cho
 """
 
 import logging
-from typing import List, Union
+from typing import TYPE_CHECKING, List, Union
 
 # Import validators for robust input validation
 try:
@@ -32,6 +32,9 @@ except ImportError:
 
 from music_engine.models.chord import Chord
 from music_engine.models.note import Note
+
+if TYPE_CHECKING:
+    from music_engine.models.scale import Scale
 
 # Import centralized constants
 try:
@@ -332,7 +335,7 @@ class ChordBuilder:
             try:
                 chord = scale.get_triad(degree)
                 chords.append(chord)
-            except:
+            except Exception:
                 continue
         return chords
 

@@ -3,15 +3,12 @@ Ear Training Module
 Provides functionality for note/chord recognition exercises.
 """
 
-from music_engine.models import Note, Chord, Scale
-from music_engine.utils.constants import (
-    ALL_NOTES, CHORD_INTERVALS, SCALE_INTERVALS, CHORD_QUALITIES
-)
-
 import random
-from typing import List, Dict, Any, Optional
 from dataclasses import dataclass
 from enum import Enum
+from typing import Any, Dict, List, Optional
+
+from music_engine.models import Chord, Note, Scale
 
 
 class ExerciseType(Enum):
@@ -92,7 +89,7 @@ class EarTrainingEngine:
         Difficulty.BEGINNER: ['maj', 'min', 'dim', 'aug', 'sus2', 'sus4'],
         Difficulty.INTERMEDIATE: ['maj', 'min', 'dim', 'aug', 'dom7', 'maj7', 'min7', 'sus2', 'sus4'],
         Difficulty.ADVANCED: ['maj', 'min', 'dim', 'aug', 'dom7', 'maj7', 'min7', 'dim7', 'sus2', 'sus4',
-                              'dom9', 'min9', 'maj9', 'min11', 'min13', '6', 'min6', 'maj7b5', '7sus4'],
+                              '9', 'min9', 'maj9', 'min11', 'min13', '6', 'min6', 'maj7b5', '7sus4'],
     }
 
     # Scale type pools
@@ -119,25 +116,25 @@ class EarTrainingEngine:
     def generate_note_recognition(self, num_notes: int = 1, num_options: int = 4) -> ExerciseQuestion:
         """Generate a note recognition exercise."""
         pool = self.NOTE_POOLS[self.difficulty]
-        
+
         # Generate target note(s)
         target_notes = [random.choice(pool) for _ in range(num_notes)]
         correct = ' '.join(target_notes)
-        
+
         # Generate options
-        options = set([correct])
+        options = {correct}
         while len(options) < num_options:
             if num_notes == 1:
                 options.add(random.choice(pool))
             else:
                 opts = [random.choice(pool) for _ in range(num_notes)]
                 options.add(' '.join(opts))
-        
+
         options_list = list(options)
         random.shuffle(options_list)
-        
+
         question_text = f"Identify the note{'s' if num_notes > 1 else ''} played"
-        
+
         return ExerciseQuestion(
             id=self._next_id(),
             type=ExerciseType.NOTE_RECOGNITION,
@@ -156,21 +153,21 @@ class EarTrainingEngine:
     def generate_interval_recognition(self, num_options: int = 4) -> ExerciseQuestion:
         """Generate an interval recognition exercise."""
         pool = self.INTERVAL_POOLS[self.difficulty]
-        
+
         # Pick a random interval
         semitones, interval_name = random.choice(pool)
         root = random.choice(self.NOTE_POOLS[self.difficulty])
-        
+
         correct = interval_name
-        options = set([correct])
-        
+        options = {correct}
+
         while len(options) < num_options:
             _, other_name = random.choice(pool)
             options.add(other_name)
-        
+
         options_list = list(options)
         random.shuffle(options_list)
-        
+
         # Calculate the second note for audio
         root_note = Note(root + '4')
         second_semitone = (root_note.semitone + semitones) % 12
@@ -181,9 +178,9 @@ class EarTrainingEngine:
             second_note = second_note_name[:-1] + '4'
         else:
             second_note = second_note_name + '4'
-        
+
         question_text = f"Identify the interval from {root} to {second_note[:-1]}"
-        
+
         return ExerciseQuestion(
             id=self._next_id(),
             type=ExerciseType.INTERVAL_RECOGNITION,
@@ -204,20 +201,20 @@ class EarTrainingEngine:
         pool = self.CHORD_QUALITY_POOLS[self.difficulty]
         root = random.choice(self.NOTE_POOLS[self.difficulty])
         quality = random.choice(pool)
-        
+
         chord = Chord(root, quality)
         correct = f"{root}{quality}"
-        
-        options = set([correct])
+
+        options = {correct}
         while len(options) < num_options:
             other_quality = random.choice(pool)
             options.add(f"{root}{other_quality}")
-        
+
         options_list = list(options)
         random.shuffle(options_list)
-        
+
         question_text = f"Identify the chord quality for root {root}"
-        
+
         return ExerciseQuestion(
             id=self._next_id(),
             type=ExerciseType.CHORD_QUALITY,
@@ -238,22 +235,22 @@ class EarTrainingEngine:
         pool = self.CHORD_QUALITY_POOLS[self.difficulty]
         root = random.choice(self.NOTE_POOLS[self.difficulty])
         quality = random.choice(pool)
-        
+
         chord = Chord(root, quality)
         correct = chord.name
-        
-        options = set([correct])
+
+        options = {correct}
         while len(options) < num_options:
             other_root = random.choice(self.NOTE_POOLS[self.difficulty])
             other_quality = random.choice(pool)
             other_chord = Chord(other_root, other_quality)
             options.add(other_chord.name)
-        
+
         options_list = list(options)
         random.shuffle(options_list)
-        
+
         question_text = "Identify the chord played"
-        
+
         return ExerciseQuestion(
             id=self._next_id(),
             type=ExerciseType.CHORD_TYPE,
@@ -274,21 +271,21 @@ class EarTrainingEngine:
         pool = self.SCALE_TYPE_POOLS[self.difficulty]
         root = random.choice(self.NOTE_POOLS[self.difficulty])
         scale_type = random.choice(pool)
-        
+
         scale = Scale(root, scale_type)
         correct = f"{root} {scale_type}"
-        
-        options = set([correct])
+
+        options = {correct}
         while len(options) < num_options:
             other_root = random.choice(self.NOTE_POOLS[self.difficulty])
             other_type = random.choice(pool)
             options.add(f"{other_root} {other_type}")
-        
+
         options_list = list(options)
         random.shuffle(options_list)
-        
+
         question_text = "Identify the scale played"
-        
+
         return ExerciseQuestion(
             id=self._next_id(),
             type=ExerciseType.SCALE_TYPE,
@@ -307,21 +304,21 @@ class EarTrainingEngine:
     def generate_melodic_dictation(self, length: int = 4, num_options: int = 3) -> ExerciseQuestion:
         """Generate a melodic dictation exercise."""
         pool = self.NOTE_POOLS[self.difficulty]
-        
+
         # Generate a melody
         melody = [random.choice(pool) for _ in range(length)]
         correct = ' '.join(melody)
-        
-        options = set([correct])
+
+        options = {correct}
         while len(options) < num_options:
             other_melody = [random.choice(pool) for _ in range(length)]
             options.add(' '.join(other_melody))
-        
+
         options_list = list(options)
         random.shuffle(options_list)
-        
+
         question_text = f"Identify the {length}-note melody played"
-        
+
         return ExerciseQuestion(
             id=self._next_id(),
             type=ExerciseType.MELODIC_DICTATION,
@@ -347,10 +344,10 @@ class EarTrainingEngine:
             ExerciseType.SCALE_TYPE: self.generate_scale_type,
             ExerciseType.MELODIC_DICTATION: self.generate_melodic_dictation,
         }
-        
+
         if exercise_type not in generators:
             raise ValueError(f"Unknown exercise type: {exercise_type}")
-        
+
         return generators[exercise_type](**kwargs)
 
     def generate_session(self, count: int = 10, types: Optional[List[ExerciseType]] = None) -> List[ExerciseQuestion]:
@@ -364,7 +361,7 @@ class EarTrainingEngine:
                 ExerciseType.SCALE_TYPE,
                 ExerciseType.MELODIC_DICTATION,
             ]
-        
+
         session = []
         for _ in range(count):
             ex_type = random.choice(types)
@@ -376,7 +373,7 @@ class EarTrainingEngine:
                 session.append(self.generate_melodic_dictation(length=length))
             else:
                 session.append(self.generate_exercise(ex_type))
-        
+
         return session
 
 
@@ -404,7 +401,7 @@ class EarTrainingSession:
         correct = user_answer == question.correct_answer
         points = 100 if correct else 0
         self.score += points
-        
+
         feedback = "Correct!" if correct else f"Wrong. The answer was: {question.correct_answer}"
         if question.explanation:
             feedback += f" {question.explanation}"
@@ -416,10 +413,10 @@ class EarTrainingSession:
             score=points,
             feedback=feedback
         )
-        
+
         self.results.append(result)
         self.current_index += 1
-        
+
         return result
 
     def is_complete(self) -> bool:
@@ -428,7 +425,7 @@ class EarTrainingSession:
     def get_summary(self) -> Dict[str, Any]:
         correct_count = sum(1 for r in self.results if r.correct)
         total = len(self.results)
-        
+
         return {
             'total_questions': total,
             'correct': correct_count,

@@ -79,7 +79,7 @@ class AnalyticsVisualizer:
                              width=3, smooth=True, splinesteps=20)
 
         # Draw data points
-        for i, (x, y) in enumerate(zip(points[::2], points[1::2])):
+        for _, (x, y) in enumerate(zip(points[::2], points[1::2])):
             canvas.create_oval(x-3, y-3, x+3, y+3, fill=AnalyticsVisualizer.COLORS['tension'])
 
         # Add labels
@@ -125,10 +125,6 @@ class AnalyticsVisualizer:
         canvas.create_oval(center_x - radius, center_y - radius,
                          center_x + radius, center_y + radius,
                          outline=AnalyticsVisualizer.COLORS['grid'], width=2)
-
-        # Major keys around the circle
-        major_keys = ['C', 'G', 'D', 'A', 'E', 'B', 'F#', 'C#',
-                     'F', 'Bb', 'Eb', 'Ab', 'Db', 'Gb']
 
         # Plot progression path
         prev_x, prev_y = None, None

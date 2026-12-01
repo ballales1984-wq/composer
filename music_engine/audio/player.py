@@ -202,7 +202,7 @@ class WinSoundBackend(AudioBackend):
 class Player:
     """
     Cross-platform audio player with automatic backend selection.
-    
+
     Supports multiple backends:
     - simpleaudio (preferred)
     - pyaudio
@@ -216,7 +216,7 @@ class Player:
                  backend: Optional[str] = None):
         """
         Initialize the audio player.
-        
+
         Args:
             sample_rate: Audio sample rate in Hz
             backend: Specific backend to use (auto-detect if None)
@@ -269,7 +269,7 @@ class Player:
     def play(self, samples: np.ndarray, async_play: bool = True):
         """
         Play audio samples.
-        
+
         Args:
             samples: Audio samples as numpy array
             async_play: Whether to play asynchronously
@@ -314,10 +314,10 @@ _player = None
 def get_player(sample_rate: int = 44100) -> Player:
     """
     Get the global audio player instance.
-    
+
     Args:
         sample_rate: Sample rate for the player
-        
+
     Returns:
         Player instance
     """
@@ -330,7 +330,7 @@ def get_player(sample_rate: int = 44100) -> Player:
 def play_samples(samples: np.ndarray, sample_rate: int = 44100, async_play: bool = True):
     """
     Play audio samples using the global player.
-    
+
     Args:
         samples: Audio samples
         sample_rate: Sample rate

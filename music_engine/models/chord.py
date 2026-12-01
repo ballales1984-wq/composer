@@ -130,7 +130,7 @@ class Chord:
         try:
             self._root = Note(root) if not isinstance(root, Note) else root
         except Exception as e:
-            raise InvalidNoteError(f"Invalid root note: {root}", details={'root': str(root), 'error': str(e)})
+            raise InvalidNoteError(f"Invalid root note: {root}", details={'root': str(root), 'error': str(e)}) from e
 
         self._quality = quality.lower()
 
@@ -161,7 +161,7 @@ class Chord:
             try:
                 self._bass = Note(bass) if not isinstance(bass, Note) else bass
             except Exception as e:
-                raise InvalidNoteError(f"Invalid bass note: {bass}", details={'bass': str(bass), 'error': str(e)})
+                raise InvalidNoteError(f"Invalid bass note: {bass}", details={'bass': str(bass), 'error': str(e)}) from e
         else:
             self._bass = None
 
@@ -475,10 +475,10 @@ class Chord:
     def to_music21(self):
         """
         Convert this Chord to a music21 chord.
-        
+
         Returns:
             music21.chord.Chord object
-            
+
         Requires:
             music21 library (pip install music21)
         """
@@ -489,11 +489,11 @@ class Chord:
     def from_music21(cls, m21_chord, quality: str = None):
         """
         Create a Chord from a music21 chord.
-        
+
         Args:
             m21_chord: music21.chord.Chord object
             quality: Optional quality string (auto-detected if not provided)
-            
+
         Returns:
             Chord object
         """
@@ -503,10 +503,10 @@ class Chord:
     def to_mingus(self):
         """
         Convert this Chord to a mingus Chord.
-        
+
         Returns:
             mingus.containers.Chord object
-            
+
         Requires:
             mingus library (pip install mingus)
         """
@@ -517,11 +517,11 @@ class Chord:
     def from_mingus(cls, mingus_chord, root_note = None):
         """
         Create a Chord from a mingus Chord.
-        
+
         Args:
             mingus_chord: mingus.containers.Chord object
             root_note: Optional root note (auto-detected if not provided)
-            
+
         Returns:
             Chord object
         """

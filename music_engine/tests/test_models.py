@@ -115,6 +115,24 @@ class TestScale:
         seventh_degree = c_major.get_degree(7)
         assert seventh_degree.name == 'B4'
 
+    def test_natural_minor_triads(self):
+        """Diatonic triads of a minor key must use minor-key qualities."""
+        a_minor = Scale('A', 'minor')
+        qualities = [a_minor.get_triad(d).quality for d in range(1, 8)]
+        assert qualities == ['min', 'dim', 'maj', 'min', 'min', 'maj', 'maj']
+
+        names = [a_minor.get_triad(d).name for d in range(1, 8)]
+        assert names == [
+            'AMinor', 'BDiminished', 'CMajor', 'DMinor',
+            'EMinor', 'FMajor', 'GMajor',
+        ]
+
+    def test_harmonic_minor_triads(self):
+        """Harmonic minor raises the 7th, producing an augmented III and dim VII."""
+        a_minor = Scale('A', 'minor_harmonic')
+        qualities = [a_minor.get_triad(d).quality for d in range(1, 8)]
+        assert qualities == ['min', 'dim', 'aug', 'min', 'maj', 'maj', 'dim']
+
     def test_invalid_scale(self):
         """Test invalid scale handling."""
         with pytest.raises(InvalidScaleError):

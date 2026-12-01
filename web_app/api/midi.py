@@ -10,12 +10,12 @@ bp = Blueprint('midi', __name__, url_prefix='/api/midi')
 
 def _get_midi_library():
     try:
-        import music21
+        import music21  # noqa: F401
         return 'music21'
     except ImportError:
         pass
     try:
-        import mido
+        import mido  # noqa: F401
         return 'mido'
     except ImportError:
         return None
@@ -42,13 +42,18 @@ def _create_midi_fallback(notes, tempo=120, simultaneous=False):
                 parsed.append(note_map[note_name] + (octave - 4) * 12)
     time = 0
     if simultaneous and parsed:
-        for midi in parsed: track_data.extend([0, 0x90, midi, 64])
+        for midi in parsed:
+            track_data.extend([0, 0x90, midi, 64])
         time = 480
-        for midi in parsed: track_data.extend([time, 0x80, midi, 0]); time = 0
+        for midi in parsed:
+            track_data.extend([time, 0x80, midi, 0])
+            time = 0
     else:
         for midi in parsed:
-            track_data.extend([time, 0x90, midi, 64]); time = 240
-            track_data.extend([time, 0x80, midi, 0]); time = 0
+            track_data.extend([time, 0x90, midi, 64])
+            time = 240
+            track_data.extend([time, 0x80, midi, 0])
+            time = 0
     track_data.extend([0x00, 0xFF, 0x2F, 0x00])
     track += len(track_data).to_bytes(4, 'big') + bytes(track_data)
     return header + track

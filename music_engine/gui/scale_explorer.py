@@ -338,7 +338,7 @@ class ScaleExplorer(ctk.CTkFrame):
             try:
                 chord = self.current_scale.get_triad(degree)
                 chords.append(f"{degree}. {chord.name}")
-            except:
+            except Exception:
                 continue
 
         return "\n".join(chords)

@@ -54,74 +54,9 @@
     </div>
 </div>
 
-<style>
-    .page-header { text-align: center; margin-bottom: 2rem; }
-    .page-header h1 { font-size: 2rem; margin-bottom: 0.5rem; }
-    .page-header p { color: var(--gray); max-width: 700px; margin: 0 auto; }
 
-    .selection-badge {
-        display: flex; align-items: center; gap: 1rem; justify-content: center;
-        flex-wrap: wrap; padding: 1rem; background: var(--dark); border-radius: 10px;
-        border: 1px solid var(--border); margin-bottom: 1.5rem;
-    }
-    .sel-label { font-size: 0.8rem; color: var(--gray); text-transform: uppercase; letter-spacing: 0.05em; }
-    .sel-value { font-size: 1.5rem; font-weight: 700; color: var(--light); }
-    .sel-value.root-accent { color: var(--primary); }
-    .sel-value.quality-accent { color: var(--secondary); }
-    .sel-sep { color: var(--gray); font-weight: 700; font-size: 1.25rem; }
-
-    .keyboard-section, .chord-section { margin-bottom: 2rem; }
-    .section-label { display: block; font-weight: 600; color: var(--light); margin-bottom: 0.75rem; font-size: 1rem; }
-
-    /* Pianoforte una ottava */
-    .piano-keyboard { display: inline-block; user-select: none; }
-    .piano-keyboard svg { overflow: visible; display: block; }
-    .key { cursor: pointer; stroke-width: 1; transition: fill 0.1s, opacity 0.15s; }
-    .key.white { fill: url(#whiteKeyGrad); stroke: #ccc; }
-    .key.black { fill: url(#blackKeyGrad); stroke: #111; rx: 3; }
-    .key.white.active { fill: var(--primary) !important; stroke: #4f46e5; }
-    .key.black.active { fill: #4f46e5 !important; stroke: #4338ca; }
-    .key.white:hover { opacity: 0.85; }
-    .key.black:hover { opacity: 0.9; }
-    .key-label { fill: #666; font-size: 11px; text-anchor: middle; pointer-events: none; font-weight: 600; }
-    .key-label.black { font-size: 9px; fill: #ccc; }
-
-    /* Pad accordi */
-    .pad-legend { display: flex; gap: 1rem; flex-wrap: wrap; margin-bottom: 0.75rem; font-size: 0.8rem; color: var(--gray); }
-    .legend-item { display: flex; align-items: center; gap: 0.35rem; }
-    .legend-dot { width: 10px; height: 10px; border-radius: 50%; }
-
-    .chord-pads { display: flex; gap: 0.5rem; flex-wrap: wrap; }
-    .chord-pad {
-        flex: 0 0 auto; width: 78px; height: 78px; border-radius: 10px;
-        border: 2px solid rgba(255,255,255,0.06); color: #fff; font-weight: 700;
-        font-size: 0.9rem; display: flex; flex-direction: column; align-items: center;
-        justify-content: center; gap: 2px; cursor: pointer; transition: all 0.15s;
-        user-select: none; outline: none;
-    }
-    .chord-pad .pad-sym { font-size: 1.05rem; line-height: 1; }
-    .chord-pad .pad-name { font-size: 0.62rem; opacity: 0.9; text-align: center; line-height: 1.1; }
-    .chord-pad:hover { transform: translateY(-2px); opacity: 0.95; border-color: rgba(255,255,255,0.3); }
-    .chord-pad.active { transform: scale(1.05); box-shadow: 0 0 0 3px rgba(255,255,255,0.25); border-color: #fff; }
-    .chord-pad:active { transform: scale(0.96); }
-
-    .hint { color: var(--gray); font-size: 0.85rem; margin-top: 0.5rem; }
-
-    .sound-feedback { color: var(--primary); font-size: 0.85rem; margin-left: 0.5rem; animation: ping 1.5s infinite; }
-    @keyframes ping { 0% { opacity: 1; } 50% { opacity: 0.4; } 100% { opacity: 1; } }
-
-    /* Risultato */
-
-    @media (max-width: 640px) {
-        .chord-pad { width: 66px; height: 66px; }
-        .selection-badge .sel-value { font-size: 1.2rem; }
-    }
-</style>
-
+<script src="{{ url_for('static', filename='js/controller_common.js') }}"></script>
 <script>
-const ROOT_NOTES = ['C','C#','D','D#','E','F','F#','G','G#','A','A#','B'];
-const OCTAVE = 4;
-
 // Famiglie e colori per i pad (stesso stile della richiesta: colori per famiglia)
 const QUALITY_FAMILIES = {
     maj:   { label: 'Maggiore',   fam: 'Triade Maggiore',   color: '#10b981' },
@@ -133,15 +68,20 @@ const QUALITY_FAMILIES = {
     min7b5:{ label: 'Semidim.',   fam: 'Settime',           color: '#c084fc' },
     sus2:  { label: 'Sus2',       fam: 'Sospesi',           color: '#f59e0b' },
     sus4:  { label: 'Sus4',       fam: 'Sospesi',           color: '#d97706' },
-    dim:   { label: 'Diminuito',  fam: 'Triade Minore',     color: '#f472b6' },
-    aug:   { label: 'Aumentato',  fam: 'Triade Maggiore',   color: '#34d399' },
+    dim:   { label: 'Diminuito',  fam: 'Triade Diminuta',   color: '#f472b6' },
+    aug:   { label: 'Aumentato',  fam: 'Triade Aumentata',  color: '#34d399' },
     6:     { label: '6ª',         fam: 'Seste/Estensioni',  color: '#ec4899' },
     min6:  { label: 'Min6',       fam: 'Seste/Estensioni',  color: '#db2777' },
-    9:     { label: 'Add9/9ª',    fam: 'Seste/Estensioni',  color: '#8b5cf6' },
+    9:     { label: '9ª',       fam: 'Seste/Estensioni',  color: '#8b5cf6' },
     maj9:  { label: 'Mag9',       fam: 'Seste/Estensioni',  color: '#7c3aed' },
 };
 
 const ORDER = ['maj','min','dom7','maj7','min7','sus2','sus4','dim','aug','6','min6','9','min7b5','dim7','maj9'];
+
+const FAMILY_COLORS = {
+    'Triade Maggiore':'#10b981','Triade Minore':'#ef4444','Triade Diminuta':'#f472b6',
+    'Triade Aumentata':'#34d399','Settime':'#3b82f6','Sospesi':'#f59e0b','Seste/Estensioni':'#ec4899'
+};
 
 class MidiController {
     constructor() {
@@ -174,7 +114,7 @@ class MidiController {
         const blackPos = { C:0, D:1, F:3, G:4, A:5 }; // indice del tasto bianco a cui il nero si riferisce
         const wk = width / 7;
 
-        let svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}" style="font-family:Inter,sans-serif;">
+        let svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${width} ${height}" width="100%" style="max-width:${width}px;height:auto;font-family:Inter,sans-serif;">
             <defs>
                 <linearGradient id="whiteKeyGrad" x1="0%" y1="0%" x2="0%" y2="100%">
                     <stop offset="0%" stop-color="#ffffff"/><stop offset="100%" stop-color="#e8e8e8"/>
@@ -217,12 +157,8 @@ class MidiController {
         // Legenda famiglie
         const families = [...new Set(ORDER.map(q => QUALITY_FAMILIES[q].fam))];
         let famHtml = '';
-        const famColors = {
-            'Triade Maggiore':'#10b981','Triade Minore':'#ef4444','Settime':'#3b82f6',
-            'Sospesi':'#f59e0b','Seste/Estensioni':'#ec4899'
-        };
         families.forEach(f => {
-            famHtml += `<div class="legend-item"><div class="legend-dot" style="background:${famColors[f]}"></div><span>${f}</span></div>`;
+            famHtml += `<div class="legend-item"><div class="legend-dot" style="background:${FAMILY_COLORS[f] || '#888'}"></div><span>${f}</span></div>`;
         });
         legend.innerHTML = famHtml;
 
@@ -241,7 +177,7 @@ class MidiController {
     }
 
     symbol(q) {
-        const s = { maj:'maj', min:'m', dom7:'7', maj7:'maj7', min7:'m7', dim7:'dim7', min7b5:'m7♭5', sus2:'sus2', sus4:'sus4', dim:'dim', aug:'aug', 6:'6', min6:'m6', 9:'add9', maj9:'maj9' };
+        const s = { maj:'maj', min:'m', dom7:'7', maj7:'maj7', min7:'m7', dim7:'dim7', min7b5:'m7♭5', sus2:'sus2', sus4:'sus4', dim:'dim', aug:'aug', 6:'6', min6:'m6', 9:'9', maj9:'maj9' };
         return s[q] || q;
     }
 
@@ -268,8 +204,8 @@ class MidiController {
         this.elQual.textContent = QUALITY_FAMILIES[q].label;
         this.elQual.className = 'sel-value quality-accent';
         this.elHint.style.display = 'none';
-        // Il pad è solo selettore: aggiorna il risultato visivo ma non suona
-        this.fetchAndShow();
+        // Il pad aggiorna il risultato visivo e suona l'accordo selezionato
+        this.playCurrent();
     }
 
     async fetchAndShow() {
@@ -314,14 +250,12 @@ class MidiController {
         this.elEmpty.style.display = 'none';
         this.elResult.style.display = 'block';
         document.getElementById('res-name').textContent = chord.name;
-        document.getElementById('res-notes').innerHTML = chord.notes.map(n => `<span class="note-tag">${this.stripOctave(n)}</span>`).join('');
-        document.getElementById('res-intervals').innerHTML = (chord.semitones || []).map(s => `<span class="note-tag">${s}</span>`).join('');
+        document.getElementById('res-notes').innerHTML = chord.notes.map(n => `<span class="note-tag">${stripOctave(n)}</span>`).join('');
+        document.getElementById('res-intervals').innerHTML = relativeSemitones(chord).map(s => `<span class="note-tag">${s}</span>`).join('');
     }
 
-    stripOctave(n) { return String(n).replace(/\d+$/,''); }
-
     playNotes(notes, arpeggio = false) {
-        const clean = notes.map(n => this.stripOctave(n));
+        const clean = notes.map(n => stripOctave(n));
         if (arpeggio) {
             this.audio.playArpeggio(clean, this.octave, 0.25, 0.18);
         } else {
@@ -350,7 +284,12 @@ document.addEventListener('DOMContentLoaded', async () => {
     window.midiController = ctrl;
 });
 </script>
+{% endblock %}
+
 {% block scripts %}
 <script src="{{ url_for('static', filename='js/audio_manager.js') }}"></script>
 {% endblock %}
+
+{% block styles %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/controller.css') }}">
 {% endblock %}

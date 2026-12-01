@@ -12,18 +12,18 @@ from typing import List
 class IntegrationFactory:
     """
     Factory class for creating converters to external music theory libraries.
-    
+
     This provides a unified interface for:
     - music21: MIDI, notation, harmonic analysis
     - mingus: Roman numeral analysis, diatonic chord generation
-    
+
     Example usage:
         >>> from music_engine.integrations import IntegrationFactory
-        >>> 
+        >>>
         >>> # Get a music21 converter
         >>> m21_converter = IntegrationFactory.get_music21_converter()
         >>> m21_note = m21_converter.note_to_music21(note)
-        >>> 
+        >>>
         >>> # Get a mingus converter
         >>> mingus_converter = IntegrationFactory.get_mingus_converter()
         >>> roman_numerals = mingus_converter.chords_to_roman_numerals(chords, 'C')
@@ -36,10 +36,10 @@ class IntegrationFactory:
     def get_music21_converter(cls):
         """
         Get the music21 converter instance.
-        
+
         Returns:
             Music21Converter: Converter for music21 integration
-            
+
         Raises:
             ImportError: If music21 is not installed
         """
@@ -52,10 +52,10 @@ class IntegrationFactory:
     def get_mingus_converter(cls):
         """
         Get the mingus converter instance.
-        
+
         Returns:
             MingusConverter: Converter for mingus integration
-            
+
         Raises:
             ImportError: If mingus is not installed
         """
@@ -68,15 +68,15 @@ class IntegrationFactory:
     def convert(cls, library: str, data, conversion_type: str = 'to'):
         """
         Convert data to or from an external library.
-        
+
         Args:
             library: Library name ('music21' or 'mingus')
             data: Data to convert
             conversion_type: 'to' (internal -> library) or 'from' (library -> internal)
-            
+
         Returns:
             Converted data
-            
+
         Raises:
             ValueError: If library is not supported
         """
@@ -159,19 +159,19 @@ class IntegrationFactory:
     def is_library_available(cls, library: str) -> bool:
         """
         Check if a library is available (installed).
-        
+
         Args:
             library: Library name ('music21' or 'mingus')
-            
+
         Returns:
             bool: True if library is available
         """
         try:
             if library.lower() == 'music21':
-                import music21
+                import music21  # noqa: F401
                 return True
             elif library.lower() == 'mingus':
-                import mingus
+                import mingus  # noqa: F401
                 return True
         except ImportError:
             pass
@@ -181,7 +181,7 @@ class IntegrationFactory:
     def get_available_libraries(cls) -> List[str]:
         """
         Get list of available integration libraries.
-        
+
         Returns:
             List of available library names
         """

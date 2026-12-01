@@ -15,19 +15,19 @@ def get_libraries():
         'music21': False,
         'mingus': False
     }
-    
+
     try:
-        import music21
+        import music21  # noqa: F401
         libraries['music21'] = True
     except ImportError:
         pass
-    
+
     try:
-        import mingus
+        import mingus  # noqa: F401
         libraries['mingus'] = True
     except ImportError:
         pass
-    
+
     return jsonify(libraries)
 
 
@@ -35,13 +35,13 @@ def get_libraries():
 def analyze_key():
     """
     Analyze the key of a sequence of notes.
-    
+
     GET Query params:
         notes: List of note names (e.g., ?notes=C&notes=E&notes=G)
-    
+
     POST JSON body:
         {"notes": ["C", "E", "G"]}
-    
+
     Returns:
         JSON with key, mode, and confidence score
     """
@@ -51,17 +51,17 @@ def analyze_key():
         notes = data.get('notes', []) if data else []
     else:
         notes = request.args.getlist('notes')
-    
+
     if not notes:
         return jsonify({
             'success': False,
             'error': 'No notes provided. Use ?notes=C&notes=E&notes=G'
         }), 400
-    
+
     try:
         # Use music21 for key detection
-        from music21 import stream, note as m21note, analysis
-        
+        from music21 import stream, note as m21note
+
         # Create a stream from the input notes
         s = stream.Stream()
         for note_name in notes:
@@ -70,16 +70,16 @@ def analyze_key():
                 s.append(n)
             except Exception:
                 pass  # Skip invalid notes
-        
+
         if len(s) == 0:
             return jsonify({
                 'success': False,
                 'error': 'No valid notes found'
             }), 400
-        
+
         # Analyze key
         key = s.analyze('key')
-        
+
         return jsonify({
             'success': True,
             'key': key.tonic.name,
@@ -90,7 +90,7 @@ def analyze_key():
                 for alt in key.alternateInterpretations[:3]
             ] if hasattr(key, 'alternateInterpretations') else []
         })
-        
+
     except ImportError:
         return jsonify({
             'success': False,
@@ -107,51 +107,50 @@ def analyze_key():
 def check_compatibility():
     """
     Check if a chord is compatible with a scale.
-    
+
     Query params:
         scale: Scale name (e.g., "C Major")
         chord: Chord name (e.g., "C Major")
-    
+
     Returns:
         JSON with compatibility status
     """
     scale_name = request.args.get('scale', 'C Major')
     chord_name = request.args.get('chord', 'C Major')
-    
+
     try:
         from music_engine.models import Scale, Chord
-        from music_engine.integrations import IntegrationFactory
-        
+
         # Parse scale
         scale_parts = scale_name.split()
         scale_root = scale_parts[0] if scale_parts else 'C'
         scale_type = ' '.join(scale_parts[1:]) if len(scale_parts) > 1 else 'major'
-        
-        # Parse chord  
+
+        # Parse chord
         chord_parts = chord_name.split()
         chord_root = chord_parts[0] if chord_parts else 'C'
         chord_quality = ' '.join(chord_parts[1:]) if len(chord_parts) > 1 else 'maj'
-        
+
         # Get scale notes
         s = Scale(scale_root, scale_type)
         scale_notes = set(n.name for n in s.notes)
-        
+
         # Get chord notes
         c = Chord(chord_root, chord_quality)
         chord_notes = set(n.name for n in c.notes)
-        
+
         # Check compatibility
         compatible = chord_notes.issubset(scale_notes)
-        
+
         # Get degree if compatible
         degree = None
         if compatible:
             try:
                 degree_index = scale_notes.index(chord_root)
                 degree = s.degrees[degree_index] if hasattr(s, 'degrees') else degree_index + 1
-            except:
+            except Exception:
                 pass
-        
+
         return jsonify({
             'success': True,
             'compatible': compatible,
@@ -161,7 +160,7 @@ def check_compatibility():
             'chord_notes': list(chord_notes),
             'degree': degree
         })
-        
+
     except Exception as e:
         return jsonify({
             'success': False,
@@ -173,17 +172,17 @@ def check_compatibility():
 def get_progressions():
     """
     Get common chord progressions in a given key.
-    
+
     Query params:
         key: Key name (e.g., "C Major")
         type: Progression type (common, jazz, blues)
-    
+
     Returns:
         JSON with common progressions
     """
     key_name = request.args.get('key', 'C Major')
     prog_type = request.args.get('type', 'common')
-    
+
     # Common progressions
     progressions = {
         'common': [
@@ -203,17 +202,17 @@ def get_progressions():
             {'name': 'Basic Blues', 'chords': ['I7', 'IV7', 'I7', 'V7', 'IV7', 'I7'], 'degrees': [1, 4, 1, 5, 4, 1]},
         ]
     }
-    
+
     # Get chords for each progression in the given key
     try:
         from music_engine.models import Scale
-        
+
         key_parts = key_name.split()
         key_root = key_parts[0] if key_parts else 'C'
-        
+
         s = Scale(key_root, 'major')
         scale_notes = s.note_names
-        
+
         result = []
         for prog in progressions.get(prog_type, progressions['common']):
             prog_chords = []
@@ -228,20 +227,20 @@ def get_progressions():
                 else:
                     quality = 'dom7'
                 prog_chords.append(f"{root}{quality}")
-            
+
             result.append({
                 'name': prog['name'],
                 'roman': prog['chords'],
                 'chords': prog_chords
             })
-        
+
         return jsonify({
             'success': True,
             'key': key_name,
             'type': prog_type,
             'progressions': result
         })
-        
+
     except Exception as e:
         return jsonify({
             'success': False,

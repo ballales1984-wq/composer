@@ -44,8 +44,8 @@ class TestIntegration:
         assert len(c_arp.notes) == 3
 
         # Check that chord notes are in scale
-        scale_notes = set(n.name[0] for n in c_major.notes)  # Get note letters
-        chord_notes = set(n.name[0] for n in c_chord.notes)
+        scale_notes = {n.name[0] for n in c_major.notes}  # Get note letters
+        chord_notes = {n.name[0] for n in c_chord.notes}
 
         # All chord notes should be in the scale
         assert chord_notes.issubset(scale_notes)
@@ -75,8 +75,8 @@ class TestIntegration:
         assert scale.notes[0].chroma == root_note.chroma
 
         # Check that chord notes are subset of scale notes
-        scale_pitches = set(n.chroma for n in scale.notes)
-        chord_pitches = set(n.chroma for n in chord.notes)
+        scale_pitches = {n.chroma for n in scale.notes}
+        chord_pitches = {n.chroma for n in chord.notes}
 
         assert chord_pitches.issubset(scale_pitches)
 
@@ -110,10 +110,10 @@ class TestIntegration:
         assert progression.key is not None
 
         # 5. Check that all chords use notes from the scale
-        scale_pitches = set(n.chroma for n in c_major.notes)
+        scale_pitches = {n.chroma for n in c_major.notes}
 
         for chord in progression.chords:
-            chord_pitches = set(n.chroma for n in chord.notes)
+            chord_pitches = {n.chroma for n in chord.notes}
             assert chord_pitches.issubset(scale_pitches), f"Chord {chord} not in scale"
 
         print("Full workflow test completed successfully!")

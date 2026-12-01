@@ -4,7 +4,10 @@ REST API endpoints per operazioni sugli accordi.
 """
 
 from flask import Blueprint, jsonify, request
+from music_engine.core.harmony import HarmonyEngine
 from music_engine.models import Chord
+
+_ENGINE = HarmonyEngine()
 
 bp = Blueprint('chords', __name__, url_prefix='/api/chords')
 
@@ -122,14 +125,14 @@ def _get_chord_shape(root, quality):
     """Get standard chord shape for a chord."""
     q = quality.lower().replace('maj', 'maj').replace('min', 'min').replace('dom', 'dom').replace('dim', 'dim').replace('aug', 'aug')
     key = root + '_' + q
-    
+
     if key in STANDARD_CHORD_SHAPES:
         return STANDARD_CHORD_SHAPES[key].copy()
-    
+
     for q_var in [q, q.replace('7', '_dom7'), q.replace('maj7', '_maj7'), q.replace('min7', '_min7')]:
         if root + '_' + q_var in STANDARD_CHORD_SHAPES:
             return STANDARD_CHORD_SHAPES[root + '_' + q_var].copy()
-    
+
     return None
 
 
@@ -238,7 +241,7 @@ REFERENCE_BARRE_ROOTS = {
 def _get_caged_shape(root, quality, shape_type, max_fret=12):
     """Get CAGED shape for chord - with transposing for all 12 roots."""
     root_upper = root.upper()
-    
+
     # Handle enharmonics
     enharmonic_map = {
         'C#': 'C#', 'DB': 'C#',
@@ -247,15 +250,15 @@ def _get_caged_shape(root, quality, shape_type, max_fret=12):
         'G#': 'G#', 'AB': 'G#',
         'A#': 'A#', 'BB': 'A#',
     }
-    
+
     original_root = root_upper
     if root_upper in enharmonic_map:
         root_upper = enharmonic_map[root_upper]
-    
+
     # Map common notations
     quality_map = {
-        'maj': 'maj', 
-        'min': 'min', 
+        'maj': 'maj',
+        'min': 'min',
         'm': 'min',
         '7': '7',
         'dom7': '7',
@@ -264,20 +267,20 @@ def _get_caged_shape(root, quality, shape_type, max_fret=12):
         'm7': 'min7',
     }
     q = quality_map.get(quality, quality)
-    
+
     # First try: direct match in CAGED_SHAPES
     if q in CAGED_SHAPES and root_upper in CAGED_SHAPES[q]:
         if shape_type in CAGED_SHAPES[q][root_upper]:
             frets = CAGED_SHAPES[q][root_upper][shape_type]
             if all(f is None or f <= max_fret for f in frets):
                 return frets
-    
+
     # Second try: transpose from a reference root
     # Use E-shape barre as reference (it's at the lowest fret for E)
     if shape_type == 'A_barre':
         # Get target fret position for this root
         target_fret = REFERENCE_BARRE_ROOTS.get(root_upper, REFERENCE_BARRE_ROOTS.get(original_root, 0))
-        
+
         # Try transposing from each available reference
         for ref_root in ['E', 'A', 'C', 'D', 'F', 'G']:
             if q in CAGED_SHAPES and ref_root in CAGED_SHAPES[q]:
@@ -289,7 +292,7 @@ def _get_caged_shape(root, quality, shape_type, max_fret=12):
                         transposed = [f + fret_shift if f is not None else None for f in ref_frets]
                         if all(f is None or f <= max_fret for f in transposed):
                             return transposed
-    
+
     return None
 
 
@@ -299,10 +302,9 @@ def _generate_realistic_voicings(chord, max_fret=12):
     if root[-1].isdigit():
         root = root[:-1]
     quality = chord.quality
-    
+
     voicings = []
-    root_upper = root.upper()
-    
+
     # Get open chord if available
     standard_shape = _get_chord_shape(root, quality)
     if standard_shape:
@@ -315,7 +317,7 @@ def _generate_realistic_voicings(chord, max_fret=12):
             'is_barre': False,
             'base_fret': 1,
         })
-    
+
     # Use only A-shape barre (E-shape was removed due to incorrect formulas)
     # A-shape barre
     a_frets = _get_caged_shape(root, quality, 'A_barre', max_fret)
@@ -331,7 +333,7 @@ def _generate_realistic_voicings(chord, max_fret=12):
             'is_barre': True,
             'base_fret': base_fret,
         })
-    
+
     # Add triad voicings (movable shapes)
     # position 0=root, 1=1st inv, 2=2nd inv per allineare diagrammi alle inversioni
     if quality in ['maj', 'min', 'dim', 'aug']:
@@ -358,7 +360,7 @@ def _generate_realistic_voicings(chord, max_fret=12):
                 'is_barre': False,
                 'base_fret': 1,
             })
-    
+
     # Add seventh chord voicings using CAGED shapes
     seventh_qualities = ['7', 'dom7', 'maj7', 'min7', 'm7']
     if any(q in quality for q in seventh_qualities) or quality in seventh_qualities:
@@ -375,7 +377,7 @@ def _generate_realistic_voicings(chord, max_fret=12):
                 'is_barre': True,
                 'base_fret': base_fret,
             })
-        
+
         # Also try open shape if available
         open_frets = _get_caged_shape(root, quality, 'open', max_fret)
         if open_frets:
@@ -388,7 +390,7 @@ def _generate_realistic_voicings(chord, max_fret=12):
                 'is_barre': False,
                 'base_fret': 1,
             })
-        
+
         # Add common movable 7th voicings as fallback
         seventh_voicings = [
             {'name': '7th (E-shape)', 'frets': [0, 2, 0, 1, 0, 0]},
@@ -405,7 +407,7 @@ def _generate_realistic_voicings(chord, max_fret=12):
                 'is_barre': False,
                 'base_fret': 1,
             })
-    
+
     return voicings[:8]
 
 
@@ -415,11 +417,11 @@ def _generate_theoretical_voicings(chord, engine, max_fret=12):
     if root[-1].isdigit():
         root = root[:-1]
     quality = chord.quality
-    
+
     voicings = []
-    
+
     standard_shape = _get_chord_shape(root, quality)
-    
+
     if standard_shape:
         voicings.append({
             'position': 0,
@@ -430,7 +432,7 @@ def _generate_theoretical_voicings(chord, engine, max_fret=12):
             'is_barre': False,
             'base_fret': 1,
         })
-    
+
     note_positions = {}
     for note in chord.notes:
         pos_list = engine.fretboard.find_note_positions(note, max_fret=max_fret)
@@ -454,7 +456,7 @@ def _generate_theoretical_voicings(chord, engine, max_fret=12):
         {'name': 'Barre E-Shape', 'base_fret': 5, 'root_string': 5},
         {'name': 'Barre A-Shape', 'base_fret': 5, 'root_string': 4},
     ]
-    
+
     for shape in barre_shapes:
         frets = [None] * 6
         base_fret = shape['base_fret']
@@ -462,7 +464,7 @@ def _generate_theoretical_voicings(chord, engine, max_fret=12):
             for i in range(shape['root_string'], 6):
                 if frets[i] is None:
                     frets[i] = base_fret + (5 - i)
-            
+
             voicings.append({
                 'position': -1,
                 'name': shape['name'],
@@ -552,35 +554,35 @@ def play_chord():
         data = request.get_json()
         notes = data.get('notes', [])
         duration = data.get('duration', 2.0)
-        
+
         if not notes:
             return jsonify({'success': False, 'error': 'No notes provided'}), 400
-        
+
         # Try to play using the music_engine audio system
         try:
             from music_engine.utils.audio import play_chord as engine_play_chord
-            
+
             # Convert notes to proper format and play
             # Notes can be like 'C4', 'E4', 'G4'
             play_notes = [str(n) for n in notes]
             engine_play_chord(play_notes, duration)
-            
+
             return jsonify({
-                'success': True, 
+                'success': True,
                 'message': f'Playing chord: {" ".join(play_notes)}',
                 'notes': play_notes
             })
         except ImportError as e:
             return jsonify({
-                'success': False, 
+                'success': False,
                 'error': f'Audio not available: {str(e)}'
             }), 500
         except Exception as e:
             return jsonify({
-                'success': False, 
+                'success': False,
                 'error': f'Error playing chord: {str(e)}'
             }), 500
-            
+
     except Exception as e:
         return jsonify({'success': False, 'error': str(e)}), 400
 
@@ -589,23 +591,22 @@ def play_chord():
 def get_chord_positions():
     import logging
     logger = logging.getLogger(__name__)
-    
+
     root = sanitize_root(request.args.get('root'))
     quality = request.args.get('quality', 'maj')
     max_fret = int(request.args.get('max_fret', 12))
     mode = request.args.get('mode', 'realistic')
-    
+
     logger.info(f"[DEBUG] /positions called with root={root}, quality={quality}, mode={mode}")
-    
+
     if mode not in ['realistic', 'theoretical']:
         mode = 'realistic'
-    
+
     chord, error = get_chord_object(root, quality)
     if error:
         return jsonify({'success': False, 'error': error}), 400
 
-    from music_engine.core.harmony import HarmonyEngine
-    engine = HarmonyEngine()
+    engine = _ENGINE
     voicings = _generate_practical_voicings(chord, engine, max_fret, mode)
 
     positions = {}

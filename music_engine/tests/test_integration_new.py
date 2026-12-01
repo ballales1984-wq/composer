@@ -44,7 +44,7 @@ class TestMusic21Integration:
     def test_library_available(self):
         """Test that music21 library is available."""
         from music_engine.integrations import is_library_available
-        assert is_library_available('music21') == True
+        assert is_library_available('music21') is True
 
     def test_note_to_music21(self, sample_note):
         """Test converting Note to music21."""
@@ -176,7 +176,7 @@ class TestMingusIntegration:
     def test_library_available(self):
         """Test that mingus library is available."""
         from music_engine.integrations import is_library_available
-        assert is_library_available('mingus') == True
+        assert is_library_available('mingus') is True
 
     def test_note_to_mingus(self, sample_note):
         """Test converting Note to mingus."""

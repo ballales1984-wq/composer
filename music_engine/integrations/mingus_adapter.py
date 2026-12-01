@@ -6,7 +6,12 @@ and mingus containers for advanced music theory analysis and roman numeral
 notation.
 """
 
-from typing import List, Optional
+from typing import TYPE_CHECKING, List, Optional
+
+if TYPE_CHECKING:
+    import mingus
+
+    import music_engine
 
 # Only import mingus when needed (lazy import)
 _mingus = None
@@ -20,14 +25,14 @@ def _get_mingus():
             from mingus import containers as mingus_containers
             _mingus = mingus_containers
         except ImportError:
-            raise ImportError("mingus is required for this functionality. Install with: pip install mingus")
+            raise ImportError("mingus is required for this functionality. Install with: pip install mingus") from None
     return _mingus
 
 
 class MingusConverter:
     """
     Converter class for transforming between music engine models and mingus containers.
-    
+
     This allows using mingus's extensive capabilities for:
     - Roman numeral analysis
     - Diatonic chord generation
@@ -73,10 +78,10 @@ class MingusConverter:
     def note_to_mingus(note) -> 'mingus.containers.Note':
         """
         Convert a Note object to a mingus Note.
-        
+
         Args:
             note: Note object from music_engine
-            
+
         Returns:
             mingus.containers.Note object
         """
@@ -95,10 +100,10 @@ class MingusConverter:
     def mingus_to_note(mingus_note) -> 'music_engine.models.Note':
         """
         Convert a mingus Note to a Note object.
-        
+
         Args:
             mingus_note: mingus.containers.Note object
-            
+
         Returns:
             Note object from music_engine
         """
@@ -113,10 +118,10 @@ class MingusConverter:
     def chord_to_mingus(chord) -> 'mingus.containers.NoteContainer':
         """
         Convert a Chord object to a mingus NoteContainer.
-        
+
         Args:
             chord: Chord object from music_engine
-            
+
         Returns:
             mingus.containers.NoteContainer object
         """
@@ -134,11 +139,11 @@ class MingusConverter:
     def mingus_to_chord(mingus_chord, root_note: Optional = None) -> 'music_engine.models.Chord':
         """
         Convert a mingus Chord/NoteContainer to a Chord object.
-        
+
         Args:
             mingus_chord: mingus.containers.NoteContainer or Chord object
             root_note: Optional root note (auto-detected if not provided)
-            
+
         Returns:
             Chord object from music_engine
         """
@@ -180,10 +185,10 @@ class MingusConverter:
     def progression_to_mingus(progression) -> 'mingus.containers.Progressions':
         """
         Convert a Progression object to a mingus Progressions container.
-        
+
         Args:
             progression: Progression object from music_engine
-            
+
         Returns:
             mingus.containers.Progressions object
         """
@@ -203,11 +208,11 @@ class MingusConverter:
     def mingus_to_progression(mingus_progression, key: str = 'C') -> 'music_engine.models.Progression':
         """
         Convert a mingus Progressions to a Progression object.
-        
+
         Args:
             mingus_progression: mingus.containers.Progressions object
             key: Key for the progression
-            
+
         Returns:
             Progression object from music_engine
         """
@@ -227,15 +232,15 @@ class MingusConverter:
     def roman_numerals_to_chords(roman_numerals: List[str], key: str = 'C') -> List['music_engine.models.Chord']:
         """
         Convert roman numeral strings to Chord objects.
-        
+
         Args:
             roman_numerals: List of roman numeral strings (e.g., ['I', 'IV', 'V'])
             key: Key for the progression (e.g., 'C', 'Am')
-            
+
         Returns:
             List of Chord objects
         """
-        mingus = _get_mingus()
+        _get_mingus()
         from music_engine.models import Chord as EngineChord
         from music_engine.models import Note as EngineNote
 
@@ -282,11 +287,11 @@ class MingusConverter:
     def chords_to_roman_numerals(chords: List, key: str = 'C') -> List[str]:
         """
         Convert Chord objects to roman numeral strings.
-        
+
         Args:
             chords: List of Chord objects
             key: Key for the progression
-            
+
         Returns:
             List of roman numeral strings
         """
@@ -359,11 +364,11 @@ class MingusConverter:
                                         numeral_strings: Optional[List[str]] = None) -> List['music_engine.models.Chord']:
         """
         Generate diatonic chords for a given key from roman numerals.
-        
+
         Args:
             key: Key for the progression (e.g., 'C', 'Am')
             numeral_strings: Optional list of roman numerals to use
-            
+
         Returns:
             List of diatonic Chord objects
         """
@@ -428,11 +433,11 @@ class MingusConverter:
     def analyze_progression(chords: List, key: str = 'C') -> dict:
         """
         Analyze a progression using mingus capabilities.
-        
+
         Args:
             chords: List of Chord objects
             key: Key for analysis
-            
+
         Returns:
             Dictionary with analysis results
         """

@@ -18,6 +18,9 @@ Usage:
 Author: AI Music Engineer
 """
 
+import sys
+from typing import Optional
+
 import click
 from rich.console import Console
 from rich.table import Table
@@ -39,7 +42,7 @@ console = Console()
 def main(ctx: click.Context, version: bool, verbose: bool) -> None:
     """
     Music Theory Engine - A comprehensive music theory analysis engine.
-    
+
     Use this CLI to build chords, explore scales, analyze progressions,
     and more - all from the command line.
     """
@@ -69,10 +72,10 @@ def chord() -> None:
 def chord_show(root: str, quality: str, inversion: int, voicing: bool) -> None:
     """
     Show chord information.
-    
+
     ROOT: Root note (e.g., C, D, Eb, F#)
     QUALITY: Chord quality (e.g., maj, min, 7, maj7, dim, aug)
-    
+
     Examples:
         music-engine chord show C maj
         music-engineb chord show B 7
@@ -149,7 +152,7 @@ def chord_show(root: str, quality: str, inversion: int, voicing: bool) -> None:
 def chord_list(chord_type: str) -> None:
     """
     List all available chord types.
-    
+
     TYPE: Type of chords to list (triads, seventh, extended, all)
     """
     table = Table(title=f"Available Chord Types ({chord_type})", show_header=True)
@@ -182,10 +185,10 @@ def chord_list(chord_type: str) -> None:
 def chord_compare(root: str, qualities: tuple) -> None:
     """
     Compare multiple chord qualities for the same root.
-    
+
     ROOT: Root note
     QUALITIES: List of chord qualities to compare
-    
+
     Examples:
         music-engine chord compare C maj min dim aug
     """
@@ -222,10 +225,10 @@ def scale() -> None:
 def scale_show(root: str, scale_type: str, octaves: int, degrees: bool) -> None:
     """
     Show scale information.
-    
+
     ROOT: Root note (e.g., C, D, Eb, F#)
     SCALE_TYPE: Type of scale (major, minor_natural, dorian, etc.)
-    
+
     Examples:
         music-engine scale show C major
         music-engine scale show A minor_natural
@@ -286,7 +289,7 @@ def scale_show(root: str, scale_type: str, octaves: int, degrees: bool) -> None:
 def scale_list(scale_cat: str) -> None:
     """
     List all available scale types.
-    
+
     TYPE: Category of scales to list
     """
     categories = {
@@ -322,10 +325,10 @@ def scale_list(scale_cat: str) -> None:
 def scale_modes(root: str, scale_type: str) -> None:
     """
     Show all modes of a scale.
-    
+
     ROOT: Root note
     SCALE_TYPE: Base scale type
-    
+
     Examples:
         music-engine scale modes C major
     """
@@ -360,10 +363,10 @@ def scale_modes(root: str, scale_type: str) -> None:
 def scale_chords(root: str, scale_type: str) -> None:
     """
     Show all diatonic chords in a scale.
-    
+
     ROOT: Root note
     SCALE_TYPE: Scale type
-    
+
     Examples:
         music-engine scale chords C major
     """
@@ -413,9 +416,9 @@ def progression() -> None:
 def progression_analyze(chords: tuple, key: Optional[str]) -> None:
     """
     Analyze a chord progression.
-    
+
     CHORDS: List of chords (e.g., C F G C)
-    
+
     Examples:
         music-engine progression analyze C F G C
         music-engine progression analyze Am7 Dm7 G7 Cmaj7 --key Am
@@ -454,7 +457,6 @@ def progression_analyze(chords: tuple, key: Optional[str]) -> None:
             console.print(f"[bold cyan]Key:[/bold cyan] {key}")
 
             # Show roman numeral analysis
-            root_note = Note(key.strip()[0])
             roman_table = Table(title=f"Roman Numeral Analysis (in {key})", show_header=True)
             roman_table.add_column("Chord", style="cyan")
             roman_table.add_column("Degree", style="green")
@@ -486,9 +488,9 @@ def progression_analyze(chords: tuple, key: Optional[str]) -> None:
 
         for scale_type in ['major', 'minor_natural', 'dorian', 'mixolydian']:
             try:
-                s = Scale(root, scale_type)
+                Scale(root, scale_type)
                 compatible.append(f"{root} {SCALE_NAMES.get(scale_type, scale_type)}")
-            except:
+            except Exception:
                 pass
 
         for sc in compatible:
@@ -510,10 +512,10 @@ def progression_analyze(chords: tuple, key: Optional[str]) -> None:
 def progression_common(key: str, prog_type: str) -> None:
     """
     Show common progressions in a key.
-    
+
     KEY: Root key (e.g., C, Am)
     TYPE: Type of progressions
-    
+
     Examples:
         music-engine progression common C jazz
         music-engine progression common Am pop
@@ -547,15 +549,6 @@ def progression_common(key: str, prog_type: str) -> None:
     table.add_column("Progression", style="green")
     table.add_column("Roman", style="yellow")
 
-    name_map = {
-        'jazz': {'I': key.upper(), 'ii': f'{key.lower()}m7', 'iii': f'{chr(ord(key[0])+2)}m7',
-                'IV': f'{chr(ord(key[0])+3)}', 'V': f'{chr(ord(key[0])+4)}7',
-                'VI': f'{chr(ord(key[0])+5)}m7', 'vi': f'{key.lower()}m7'},
-        'pop': {'I': key.upper(), 'ii': f'{key.lower()}m', 'iii': f'{chr(ord(key[0])+2)}m',
-               'IV': f'{chr(ord(key[0])+3)}', 'V': f'{chr(ord(key[0])+4)}',
-               'vi': f'{key.lower()}m', 'VI': f'{key.upper()}m'}
-    }
-
     for name, prog in progressions.get(prog_type, []):
         # Simple roman mapping
         if 'jazz' in prog_type:
@@ -582,10 +575,10 @@ def util() -> None:
 def util_transpose(note: str, semitones: int) -> None:
     """
     Transpose a note by a number of semitones.
-    
+
     NOTE: Note to transpose (e.g., C, Eb, F#)
     SEMITONES: Number of semitones (positive = up, negative = down)
-    
+
     Examples:
         music-engine util transpose C 5     # C -> F#
         music-engine util transpose G -2    # G -> F
@@ -620,10 +613,10 @@ def util_transpose(note: str, semitones: int) -> None:
 def util_intervals(note1: str, note2: str) -> None:
     """
     Calculate the interval between two notes.
-    
+
     NOTE1: First note
     NOTE2: Second note
-    
+
     Examples:
         music-engine util intervals C E      # Major 3rd
         music-engine util intervals C Gb     # Tritone
@@ -676,12 +669,11 @@ def util_intervals(note1: str, note2: str) -> None:
 def util_circle(key: str) -> None:
     """
     Display the circle of fifths.
-    
+
     KEY: Starting key (default: C)
     """
     # Circle of fifths keys
     keys_sharp = ['C', 'G', 'D', 'A', 'E', 'B', 'F#', 'C#']
-    keys_flat = ['C', 'F', 'Bb', 'Eb', 'Ab', 'Db', 'Gb', 'Cb']
 
     console.print(f"\n[bold cyan]Circle of Fifths (Key: {key})[/bold cyan]\n")
 
@@ -724,7 +716,7 @@ def _get_relative_minor(key: str) -> str:
         idx = notes.index(key.replace('b', '#').replace('Bb', 'A#').replace('Eb', 'D#').replace('Ab', 'G#').replace('Db', 'C#').replace('Gb', 'F#'))
         minor_idx = (idx - 3) % 12
         return notes[minor_idx] + 'm'
-    except:
+    except Exception:
         return '?'
 
 

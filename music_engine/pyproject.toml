@@ -144,6 +144,16 @@ extend-exclude = '''
 
 [tool.ruff]
 line-length = 100
+exclude = [
+    ".git",
+    "__pycache__",
+    "build",
+    "dist",
+    ".eggs",
+    "*.egg-info",
+]
+
+[tool.ruff.lint]
 select = [
     "E",   # pycodestyle errors
     "W",   # pycodestyle warnings
@@ -157,14 +167,10 @@ ignore = [
     "B008",  # do not perform function calls in argument defaults
     "C901",  # too complex
 ]
-exclude = [
-    ".git",
-    "__pycache__",
-    "build",
-    "dist",
-    ".eggs",
-    "*.egg-info",
-]
+
+[tool.ruff.lint.per-file-ignores]
+# Monolite standalone non piu usato: references a ScaleBuilder inesistente.
+"app_standalone.py" = ["F821", "F841", "B007", "F811", "F401"]
 
 [tool.mypy]
 python_version = "3.8"

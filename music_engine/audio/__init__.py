@@ -11,7 +11,7 @@ Structure:
 
 Usage:
     from music_engine.audio import AudioAdapter
-    
+
     adapter = AudioAdapter()
     adapter.play_chord(chord)
     adapter.scale_to_midi(scale, 'scale.mid')

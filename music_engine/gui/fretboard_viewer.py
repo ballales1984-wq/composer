@@ -142,7 +142,6 @@ class FretboardViewer(ctk.CTkFrame):
                 # Get the note at this position
                 pos = self.fretboard.get_position(string + 1, fret)
                 note_name = pos.note.note_name if pos.note else "?"
-                octave = pos.note.octave if pos.note else ""
 
                 # Display format: fret number and note
                 if fret == 0:

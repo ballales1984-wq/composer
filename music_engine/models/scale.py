@@ -5,11 +5,14 @@ This module defines the Scale class, which represents musical scales
 with their intervals and note sequences.
 """
 
-from typing import List, Optional, Union
+from typing import TYPE_CHECKING, List, Optional, Union
 
 from music_engine.exceptions import InvalidNoteError, InvalidScaleError
 
 from .note import Note
+
+if TYPE_CHECKING:
+    from .chord import Chord
 
 # Constants (copied to avoid circular imports)
 SCALE_INTERVALS = {
@@ -100,7 +103,7 @@ class Scale:
         try:
             self._root = Note(root) if not isinstance(root, Note) else root
         except Exception as e:
-            raise InvalidNoteError(f"Invalid root note: {root}", details={'root': str(root), 'error': str(e)})
+            raise InvalidNoteError(f"Invalid root note: {root}", details={'root': str(root), 'error': str(e)}) from e
 
         self._scale_type = scale_type.lower()
 
@@ -380,10 +383,10 @@ class Scale:
     def to_music21(self):
         """
         Convert this Scale to a music21 scale.
-        
+
         Returns:
             music21.scale.Scale object
-            
+
         Requires:
             music21 library (pip install music21)
         """
@@ -394,11 +397,11 @@ class Scale:
     def from_music21(cls, m21_scale, scale_type: str = 'major'):
         """
         Create a Scale from a music21 scale.
-        
+
         Args:
             m21_scale: music21.scale.Scale object
             scale_type: Scale type string for the engine
-            
+
         Returns:
             Scale object
         """
@@ -408,10 +411,10 @@ class Scale:
     def to_mingus(self):
         """
         Convert this Scale to a mingus scale representation.
-        
+
         Returns:
             List of note names
-            
+
         Requires:
             mingus library (pip install mingus)
         """
@@ -422,11 +425,11 @@ class Scale:
     def from_mingus(cls, mingus_scale, scale_type: str = 'major'):
         """
         Create a Scale from a mingus scale.
-        
+
         Args:
             mingus_scale: mingus container or list of notes
             scale_type: Scale type string for the engine
-            
+
         Returns:
             Scale object
         """

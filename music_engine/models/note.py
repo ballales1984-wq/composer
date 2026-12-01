@@ -176,7 +176,7 @@ class Note:
     def from_midi(cls, midi_number: int) -> 'Note':
         """
         Create a Note from a MIDI note number.
-        
+
         MIDI note numbers:
         - 0 = C-1 (or C0 depending on convention)
         - 60 = C4 (middle C)
@@ -220,7 +220,7 @@ class Note:
     @property
     def semitone(self) -> int:
         """Get the MIDI semitone value (0-127).
-        
+
         Note: This returns the absolute MIDI value (C4 = 60).
         For the chromatic index (0-11), use the 'chroma' property.
         """
@@ -229,7 +229,7 @@ class Note:
     @property
     def chroma(self) -> int:
         """Get the chromatic index (0-11), independent of octave.
-        
+
         C any octave = 0, C# = 1, ..., B = 11
         """
         return self._semitone
@@ -237,7 +237,7 @@ class Note:
     @property
     def midi(self) -> int:
         """Get the MIDI note number (0-127).
-        
+
         MIDI note numbers:
         - 0 = C-1 (or C0)
         - 60 = C4 (middle C)
@@ -248,7 +248,7 @@ class Note:
     @property
     def frequency(self) -> float:
         """Get the frequency in Hz.
-        
+
         Uses A4 = 440Hz as reference.
         """
         # MIDI 69 = A4 = 440Hz
@@ -400,10 +400,10 @@ class Note:
     def to_music21(self):
         """
         Convert this Note to a music21 note.
-        
+
         Returns:
             music21.note.Note object
-            
+
         Requires:
             music21 library (pip install music21)
         """
@@ -414,10 +414,10 @@ class Note:
     def from_music21(cls, m21_note):
         """
         Create a Note from a music21 note.
-        
+
         Args:
             m21_note: music21.note.Note object
-            
+
         Returns:
             Note object
         """
@@ -427,10 +427,10 @@ class Note:
     def to_mingus(self):
         """
         Convert this Note to a mingus Note.
-        
+
         Returns:
             mingus.containers.Note object
-            
+
         Requires:
             mingus library (pip install mingus)
         """
@@ -441,10 +441,10 @@ class Note:
     def from_mingus(cls, mingus_note):
         """
         Create a Note from a mingus Note.
-        
+
         Args:
             mingus_note: mingus.containers.Note object
-            
+
         Returns:
             Note object
         """
