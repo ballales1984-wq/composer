@@ -3,6 +3,9 @@
  * Handles all audio playback across the application
  */
 
+// Guard: avoid duplicate declarations if script loads more than once on same page
+if (typeof window.AudioManager === 'undefined') {
+
 class AudioManager {
     constructor() {
         this.context = null;
@@ -171,6 +174,8 @@ const audioManager = new AudioManager();
 if (typeof window !== 'undefined') {
     window.audioManager = audioManager;
     window.AudioManager = AudioManager;
+}
+
 }
 
 // Export for module usage
