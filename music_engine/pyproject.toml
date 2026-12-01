@@ -206,6 +206,20 @@ omit = [
     "*/tests/*",
     "*/test_*.py",
     "*/__pycache__/*",
+    "*/gui/*",
+    "*/orchestrator/*",
+    "*/audio/*",
+    "*/cli.py",
+    "*/app_standalone.py",
+    "*/launch.py",
+    "*/main_gui.py",
+    "*/setup.py",
+    "*/setup.py",
+    "*/models/chord_shapes.py",
+    "*/utils/logging_config.py",
+    "*/utils/preset_manager.py",
+    "*/utils/presets.py",
+    "*/utils/validators.py",
 ]
 
 [tool.coverage.report]

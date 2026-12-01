@@ -53,6 +53,10 @@ SWAGGER_TEMPLATE = {
             "description": "AI-powered music generation and orchestration"
         },
         {
+            "name": "Ear Training",
+            "description": "Ear training exercises for note, interval, chord, and scale recognition"
+        },
+        {
             "name": "Health",
             "description": "Health check endpoint"
         }
@@ -196,6 +200,123 @@ SWAGGER_TEMPLATE = {
             "type": "object",
             "properties": {
                 "success": {"type": "boolean", "example": False},
+                "error": {"type": "string"}
+            }
+        },
+        "EarTrainingExerciseRequest": {
+            "type": "object",
+            "properties": {
+                "type": {
+                    "type": "string",
+                    "default": "note_recognition",
+                    "enum": ["note_recognition", "interval_recognition", "chord_quality", "chord_type", "scale_type", "chord_progression", "melodic_dictation"]
+                },
+                "difficulty": {
+                    "type": "string",
+                    "default": "beginner",
+                    "enum": ["beginner", "intermediate", "advanced"]
+                },
+                "num_notes": {"type": "integer", "default": 1, "minimum": 1, "maximum": 5},
+                "num_options": {"type": "integer", "default": 4, "minimum": 2, "maximum": 8},
+                "length": {"type": "integer", "default": 4, "minimum": 2, "maximum": 8}
+            }
+        },
+        "EarTrainingExerciseResponse": {
+            "type": "object",
+            "properties": {
+                "success": {"type": "boolean"},
+                "question": {
+                    "type": "object",
+                    "properties": {
+                        "id": {"type": "string"},
+                        "type": {"type": "string"},
+                        "difficulty": {"type": "string"},
+                        "question_text": {"type": "string"},
+                        "options": {"type": "array", "items": {"type": "string"}},
+                        "audio_data": {"type": "object"}
+                    }
+                },
+                "error": {"type": "string"}
+            }
+        },
+        "EarTrainingSessionStartRequest": {
+            "type": "object",
+            "properties": {
+                "difficulty": {
+                    "type": "string",
+                    "default": "beginner",
+                    "enum": ["beginner", "intermediate", "advanced"]
+                },
+                "count": {"type": "integer", "default": 10, "minimum": 1, "maximum": 50},
+                "types": {
+                    "type": "array",
+                    "items": {"type": "string", "enum": ["note_recognition", "interval_recognition", "chord_quality", "chord_type", "scale_type", "chord_progression", "melodic_dictation"]}
+                }
+            }
+        },
+        "EarTrainingSessionStartResponse": {
+            "type": "object",
+            "properties": {
+                "success": {"type": "boolean"},
+                "session_id": {"type": "string"},
+                "total_questions": {"type": "integer"},
+                "current_question": {
+                    "type": "object",
+                    "properties": {
+                        "id": {"type": "string"},
+                        "type": {"type": "string"},
+                        "question_text": {"type": "string"},
+                        "options": {"type": "array", "items": {"type": "string"}},
+                        "audio_data": {"type": "object"}
+                    }
+                },
+                "error": {"type": "string"}
+            }
+        },
+        "EarTrainingAnswerRequest": {
+            "type": "object",
+            "properties": {
+                "answer": {"type": "string"}
+            }
+        },
+        "EarTrainingAnswerResponse": {
+            "type": "object",
+            "properties": {
+                "success": {"type": "boolean"},
+                "result": {
+                    "type": "object",
+                    "properties": {
+                        "correct": {"type": "boolean"},
+                        "score": {"type": "integer"},
+                        "feedback": {"type": "string"}
+                    }
+                },
+                "next_question": {"type": "object"},
+                "progress": {
+                    "type": "object",
+                    "properties": {
+                        "current": {"type": "integer"},
+                        "total": {"type": "integer"}
+                    }
+                },
+                "error": {"type": "string"}
+            }
+        },
+        "EarTrainingSummaryResponse": {
+            "type": "object",
+            "properties": {
+                "success": {"type": "boolean"},
+                "summary": {
+                    "type": "object",
+                    "properties": {
+                        "total_questions": {"type": "integer"},
+                        "correct": {"type": "integer"},
+                        "incorrect": {"type": "integer"},
+                        "score": {"type": "integer"},
+                        "max_score": {"type": "integer"},
+                        "percentage": {"type": "number"}
+                    }
+                },
                 "error": {"type": "string"}
             }
         }

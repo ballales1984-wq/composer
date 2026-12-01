@@ -1,0 +1,596 @@
+{% extends "base.html" %}
+
+{% block title %}Ear Training - Music Theory Engine{% endblock %}
+
+{% block content %}
+<div class="card">
+    <div class="card-header">
+        <h1 class="card-title">👂 Ear Training</h1>
+    </div>
+    
+    <div class="grid grid-2">
+        <div class="form-group">
+            <label class="form-label">Exercise Type</label>
+            <select id="exerciseType" class="form-select">
+                <option value="note_recognition">🎵 Note Recognition</option>
+                <option value="interval_recognition">📏 Interval Recognition</option>
+                <option value="chord_quality">🎹 Chord Quality</option>
+                <option value="chord_type">🎸 Chord Type (Root + Quality)</option>
+                <option value="scale_type">🎼 Scale Type</option>
+                <option value="melodic_dictation">🎶 Melodic Dictation</option>
+            </select>
+        </div>
+        
+        <div class="form-group">
+            <label class="form-label">Difficulty</label>
+            <select id="difficulty" class="form-select">
+                <option value="beginner">🌱 Beginner</option>
+                <option value="intermediate">🌿 Intermediate</option>
+                <option value="advanced">🌲 Advanced</option>
+            </select>
+        </div>
+        
+        <div class="form-group">
+            <label class="form-label">Questions per Session</label>
+            <input type="number" id="questionCount" class="form-input" value="10" min="1" max="50">
+        </div>
+        
+        <div class="form-group">
+            <label class="form-label">Exercise Types (for mixed session)</label>
+            <select id="sessionTypes" class="form-select" multiple>
+                <option value="note_recognition" selected>Note Recognition</option>
+                <option value="interval_recognition" selected>Interval Recognition</option>
+                <option value="chord_quality" selected>Chord Quality</option>
+                <option value="chord_type" selected>Chord Type</option>
+                <option value="scale_type" selected>Scale Type</option>
+                <option value="melodic_dictation" selected>Melodic Dictation</option>
+            </select>
+            <small style="color: var(--gray);">Hold Ctrl/Cmd to select multiple</small>
+        </div>
+    </div>
+    
+    <div style="display: flex; gap: 1rem; flex-wrap: wrap;">
+        <button id="startSessionBtn" class="btn btn-primary">🎮 Start Session</button>
+        <button id="singleExerciseBtn" class="btn btn-secondary">🎯 Single Exercise</button>
+    </div>
+</div>
+
+<div id="exerciseArea" class="card" style="display: none;">
+    <div class="card-header">
+        <h2 class="card-title" id="questionText"></h2>
+        <span id="progressBadge" style="background: var(--primary); padding: 0.25rem 0.75rem; border-radius: 20px; font-size: 0.875rem;"></span>
+    </div>
+    
+    <div style="margin-bottom: 1.5rem;">
+        <label class="form-label">Play the audio:</label>
+        <div style="display: flex; gap: 1rem; align-items: center; flex-wrap: wrap;">
+            <button id="playAudioBtn" class="btn btn-primary" disabled>▶️ Play</button>
+            <button id="replayAudioBtn" class="btn btn-secondary" disabled>🔁 Replay</button>
+            <span id="audioStatus" style="color: var(--gray);"></span>
+        </div>
+    </div>
+    
+    <div class="form-group">
+        <label class="form-label">Select your answer:</label>
+        <div id="optionsContainer" style="display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 1rem;">
+        </div>
+    </div>
+    
+    <div style="display: flex; gap: 1rem; justify-content: center;">
+        <button id="submitAnswerBtn" class="btn btn-success" disabled style="min-width: 150px;">✅ Submit</button>
+        <button id="skipQuestionBtn" class="btn btn-secondary" style="min-width: 150px;">⏭️ Skip</button>
+    </div>
+    
+    <div id="feedbackArea" class="result-box" style="display: none;">
+        <div class="result-title" id="feedbackTitle"></div>
+        <div id="feedbackText"></div>
+        <div id="explanationText" style="margin-top: 1rem; color: var(--gray);"></div>
+    </div>
+</div>
+
+<div id="summaryArea" class="card" style="display: none;">
+    <div class="card-header">
+        <h2 class="card-title">📊 Session Complete!</h2>
+    </div>
+    
+    <div class="grid grid-3">
+        <div class="result-box" style="text-align: center;">
+            <div class="result-title">Score</div>
+            <div class="result-value" id="finalScore">0</div>
+            <div style="color: var(--gray);">/ <span id="maxScore">0</span></div>
+        </div>
+        <div class="result-box" style="text-align: center;">
+            <div class="result-title">Percentage</div>
+            <div class="result-value" id="finalPercentage">0%</div>
+        </div>
+        <div class="result-box" style="text-align: center;">
+            <div class="result-title">Correct</div>
+            <div class="result-value" id="correctCount">0</div>
+            <div style="color: var(--gray);">/ <span id="totalCount">0</span></div>
+        </div>
+    </div>
+    
+    <div style="margin-top: 2rem;">
+        <h3 style="margin-bottom: 1rem;">Detailed Results</h3>
+        <div id="detailedResults" style="max-height: 400px; overflow-y: auto;"></div>
+    </div>
+    
+    <div style="display: flex; gap: 1rem; justify-content: center; margin-top: 2rem;">
+        <button id="newSessionBtn" class="btn btn-primary">🔄 New Session</button>
+        <button id="retrySessionBtn" class="btn btn-secondary">🎯 Retry Wrong Answers</button>
+    </div>
+</div>
+
+<script>
+// Audio context for playing notes
+let audioContext = null;
+let currentSession = null;
+let currentQuestion = null;
+let selectedAnswer = null;
+
+// Initialize audio context on first user interaction
+function initAudio() {
+    if (!audioContext) {
+        audioContext = new (window.AudioContext || window.webkitAudioContext)();
+    }
+    if (audioContext.state === 'suspended') {
+        audioContext.resume();
+    }
+}
+
+// Generate tone for a note
+function playNote(noteName, duration = 1.0, volume = 0.3) {
+    initAudio();
+    
+    // Simple note to frequency mapping
+    const noteMap = {
+        'C': 261.63, 'C#': 277.18, 'Db': 277.18, 'D': 293.66, 'D#': 311.13, 'Eb': 311.13,
+        'E': 329.63, 'F': 349.23, 'F#': 369.99, 'Gb': 369.99, 'G': 392.00, 'G#': 415.30,
+        'Ab': 415.30, 'A': 440.00, 'A#': 466.16, 'Bb': 466.16, 'B': 493.88
+    };
+    
+    // Parse note name (e.g., "C4", "C#4")
+    let note = noteName.replace(/\d+$/, '');
+    let octave = 4;
+    const octaveMatch = noteName.match(/(\d+)$/);
+    if (octaveMatch) {
+        octave = parseInt(octaveMatch[1]);
+    }
+    
+    const baseFreq = noteMap[note];
+    if (!baseFreq) return;
+    
+    const frequency = baseFreq * Math.pow(2, octave - 4);
+    
+    const oscillator = audioContext.createOscillator();
+    const gainNode = audioContext.createGain();
+    
+    oscillator.type = 'sine';
+    oscillator.frequency.value = frequency;
+    
+    gainNode.gain.value = volume;
+    gainNode.gain.setValueAtTime(volume, audioContext.currentTime);
+    gainNode.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + duration);
+    
+    oscillator.connect(gainNode);
+    gainNode.connect(audioContext.destination);
+    
+    oscillator.start(audioContext.currentTime);
+    oscillator.stop(audioContext.currentTime + duration);
+    
+    return duration * 1000; // Return duration in ms
+}
+
+// Play sequence of notes
+async function playSequence(notes, simultaneous = false, noteDuration = 1.0) {
+    initAudio();
+    
+    if (simultaneous) {
+        // Play all at once
+        notes.forEach(note => playNote(note, noteDuration));
+        return noteDuration * 1000;
+    } else {
+        // Play sequentially
+        let totalDelay = 0;
+        for (const note of notes) {
+            setTimeout(() => playNote(note, noteDuration), totalDelay);
+            totalDelay += noteDuration * 1000 * 1.2; // Small gap between notes
+        }
+        return totalDelay;
+    }
+}
+
+// Render options as clickable cards
+function renderOptions(options) {
+    const container = document.getElementById('optionsContainer');
+    container.innerHTML = '';
+    
+    options.forEach((option, index) => {
+        const div = document.createElement('div');
+        div.className = 'option-card';
+        div.style.cssText = `
+            background: var(--dark);
+            border: 2px solid var(--border);
+            border-radius: 12px;
+            padding: 1.5rem;
+            cursor: pointer;
+            transition: all 0.2s;
+            text-align: center;
+            font-size: 1.25rem;
+            font-weight: 600;
+            color: var(--light);
+        `;
+        div.textContent = option;
+        div.dataset.value = option;
+        div.dataset.index = index;
+        
+        div.addEventListener('mouseenter', () => {
+            if (!div.classList.contains('selected')) {
+                div.style.borderColor = 'var(--primary)';
+                div.style.transform = 'translateY(-2px)';
+            }
+        });
+        
+        div.addEventListener('mouseleave', () => {
+            if (!div.classList.contains('selected')) {
+                div.style.borderColor = 'var(--border)';
+                div.style.transform = 'translateY(0)';
+            }
+        });
+        
+        div.addEventListener('click', () => {
+            document.querySelectorAll('.option-card').forEach(card => {
+                card.classList.remove('selected');
+                card.style.borderColor = 'var(--border)';
+                card.style.background = 'var(--dark)';
+            });
+            div.classList.add('selected');
+            div.style.borderColor = 'var(--primary)';
+            div.style.background = 'rgba(99, 102, 241, 0.2)';
+            selectedAnswer = option;
+            document.getElementById('submitAnswerBtn').disabled = false;
+        });
+        
+        container.appendChild(div);
+    });
+}
+
+// Show feedback
+function showFeedback(correct, feedback, explanation) {
+    const area = document.getElementById('feedbackArea');
+    const title = document.getElementById('feedbackTitle');
+    const text = document.getElementById('feedbackText');
+    const expl = document.getElementById('explanationText');
+    
+    area.style.display = 'block';
+    title.textContent = correct ? '✅ Correct!' : '❌ Incorrect';
+    title.style.color = correct ? 'var(--success)' : 'var(--danger)';
+    text.textContent = feedback;
+    expl.textContent = explanation || '';
+}
+
+// Load exercise types and difficulties on page load
+async function loadConfig() {
+    try {
+        const [typesRes, diffRes] = await Promise.all([
+            fetch('/api/ear-training/types'),
+            fetch('/api/ear-training/difficulties')
+        ]);
+        
+        const typesData = await typesRes.json();
+        const diffData = await diffRes.json();
+        
+        // Update dropdowns with descriptions if needed
+        console.log('Loaded exercise types:', typesData.types);
+        console.log('Loaded difficulties:', diffData.difficulties);
+    } catch (e) {
+        console.error('Failed to load config:', e);
+    }
+}
+
+// Single exercise
+document.getElementById('singleExerciseBtn').addEventListener('click', async () => {
+    const type = document.getElementById('exerciseType').value;
+    const difficulty = document.getElementById('difficulty').value;
+    
+    try {
+        const response = await fetch('/api/ear-training/exercise', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ type, difficulty })
+        });
+        
+        const data = await response.json();
+        
+        if (data.success) {
+            currentQuestion = data.question;
+            currentSession = null;
+            
+            document.getElementById('exerciseArea').style.display = 'block';
+            document.getElementById('summaryArea').style.display = 'none';
+            document.getElementById('progressBadge').textContent = 'Single Exercise';
+            document.getElementById('questionText').textContent = currentQuestion.question_text;
+            renderOptions(currentQuestion.options);
+            document.getElementById('playAudioBtn').disabled = false;
+            document.getElementById('replayAudioBtn').disabled = false;
+            document.getElementById('submitAnswerBtn').disabled = true;
+            document.getElementById('feedbackArea').style.display = 'none';
+            selectedAnswer = null;
+            
+            // Store audio data
+            currentQuestion.audioData = data.question.audio_data;
+        } else {
+            alert('Error: ' + data.error);
+        }
+    } catch (e) {
+        alert('Error generating exercise: ' + e.message);
+    }
+});
+
+// Start session
+document.getElementById('startSessionBtn').addEventListener('click', async () => {
+    const difficulty = document.getElementById('difficulty').value;
+    const count = parseInt(document.getElementById('questionCount').value);
+    const typesSelect = document.getElementById('sessionTypes');
+    const types = Array.from(typesSelect.selectedOptions).map(opt => opt.value);
+    
+    try {
+        const response = await fetch('/api/ear-training/session/start', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ difficulty, count, types })
+        });
+        
+        const data = await response.json();
+        
+        if (data.success) {
+            currentSession = data.session_id;
+            currentQuestion = data.current_question;
+            
+            document.getElementById('exerciseArea').style.display = 'block';
+            document.getElementById('summaryArea').style.display = 'none';
+            document.getElementById('progressBadge').textContent = `Question 1 / ${data.total_questions}`;
+            document.getElementById('questionText').textContent = currentQuestion.question_text;
+            renderOptions(currentQuestion.options);
+            document.getElementById('playAudioBtn').disabled = false;
+            document.getElementById('replayAudioBtn').disabled = false;
+            document.getElementById('submitAnswerBtn').disabled = true;
+            document.getElementById('feedbackArea').style.display = 'none';
+            selectedAnswer = null;
+            
+            currentQuestion.audioData = data.current_question.audio_data;
+        } else {
+            alert('Error: ' + data.error);
+        }
+    } catch (e) {
+        alert('Error starting session: ' + e.message);
+    }
+});
+
+// Play audio
+document.getElementById('playAudioBtn').addEventListener('click', async () => {
+    if (!currentQuestion || !currentQuestion.audioData) return;
+    
+    const btn = document.getElementById('playAudioBtn');
+    btn.disabled = true;
+    btn.textContent = '⏳ Playing...';
+    
+    const { notes, simultaneous, duration } = currentQuestion.audioData;
+    const totalMs = await playSequence(notes, simultaneous, duration);
+    
+    setTimeout(() => {
+        btn.disabled = false;
+        btn.textContent = '▶️ Play';
+        document.getElementById('replayAudioBtn').disabled = false;
+    }, totalMs + 500);
+});
+
+// Replay audio
+document.getElementById('replayAudioBtn').addEventListener('click', () => {
+    document.getElementById('playAudioBtn').click();
+});
+
+// Submit answer
+document.getElementById('submitAnswerBtn').addEventListener('click', async () => {
+    if (!selectedAnswer) return;
+    
+    const btn = document.getElementById('submitAnswerBtn');
+    btn.disabled = true;
+    btn.textContent = '⏳ Checking...';
+    
+    if (currentSession) {
+        // Session mode
+        try {
+            const response = await fetch(`/api/ear-training/session/${currentSession}/answer`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ answer: selectedAnswer })
+            });
+            
+            const data = await response.json();
+            
+            if (data.success) {
+                showFeedback(data.result.correct, data.result.feedback, 
+                    currentQuestion.explanation || '');
+                
+                // Disable options
+                document.querySelectorAll('.option-card').forEach(card => {
+                    card.style.pointerEvents = 'none';
+                    if (card.dataset.value === currentQuestion.correct_answer) {
+                        card.style.borderColor = 'var(--success)';
+                        card.style.background = 'rgba(16, 185, 129, 0.2)';
+                    } else if (card.dataset.value === selectedAnswer && !data.result.correct) {
+                        card.style.borderColor = 'var(--danger)';
+                        card.style.background = 'rgba(239, 68, 68, 0.2)';
+                    }
+                });
+                
+                if (data.next_question) {
+                    // Next question
+                    setTimeout(() => {
+                        currentQuestion = data.next_question;
+                        currentQuestion.audioData = data.next_question.audio_data;
+                        document.getElementById('progressBadge').textContent = 
+                            `Question ${data.progress.current} / ${data.progress.total}`;
+                        document.getElementById('questionText').textContent = currentQuestion.question_text;
+                        renderOptions(currentQuestion.options);
+                        document.getElementById('playAudioBtn').disabled = false;
+                        document.getElementById('replayAudioBtn').disabled = false;
+                        document.getElementById('submitAnswerBtn').disabled = true;
+                        document.getElementById('submitAnswerBtn').textContent = '✅ Submit';
+                        document.getElementById('feedbackArea').style.display = 'none';
+                        selectedAnswer = null;
+                    }, 2000);
+                } else {
+                    // Session complete
+                    setTimeout(() => showSummary(currentSession), 2000);
+                }
+            } else {
+                alert('Error: ' + data.error);
+                btn.disabled = false;
+                btn.textContent = '✅ Submit';
+            }
+        } catch (e) {
+            alert('Error submitting answer: ' + e.message);
+            btn.disabled = false;
+            btn.textContent = '✅ Submit';
+        }
+    } else {
+        // Single exercise mode
+        const correct = selectedAnswer === currentQuestion.correct_answer;
+        showFeedback(correct, 
+            correct ? 'Correct!' : `Wrong. The answer was: ${currentQuestion.correct_answer}`,
+            currentQuestion.explanation || '');
+        
+        // Highlight correct/incorrect
+        document.querySelectorAll('.option-card').forEach(card => {
+            card.style.pointerEvents = 'none';
+            if (card.dataset.value === currentQuestion.correct_answer) {
+                card.style.borderColor = 'var(--success)';
+                card.style.background = 'rgba(16, 185, 129, 0.2)';
+            } else if (card.dataset.value === selectedAnswer && !correct) {
+                card.style.borderColor = 'var(--danger)';
+                card.style.background = 'rgba(239, 68, 68, 0.2)';
+            }
+        });
+        
+        btn.disabled = false;
+        btn.textContent = '✅ Submit';
+    }
+});
+
+// Skip question
+document.getElementById('skipQuestionBtn').addEventListener('click', async () => {
+    if (!currentSession) {
+        alert('Skipping only works in session mode');
+        return;
+    }
+    
+    // Submit empty answer to skip
+    try {
+        const response = await fetch(`/api/ear-training/session/${currentSession}/answer`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ answer: '' })
+        });
+        
+        const data = await response.json();
+        
+        if (data.success && data.next_question) {
+            currentQuestion = data.next_question;
+            currentQuestion.audioData = data.next_question.audio_data;
+            document.getElementById('progressBadge').textContent = 
+                `Question ${data.progress.current} / ${data.progress.total}`;
+            document.getElementById('questionText').textContent = currentQuestion.question_text;
+            renderOptions(currentQuestion.options);
+            document.getElementById('playAudioBtn').disabled = false;
+            document.getElementById('replayAudioBtn').disabled = false;
+            document.getElementById('submitAnswerBtn').disabled = true;
+            document.getElementById('submitAnswerBtn').textContent = '✅ Submit';
+            document.getElementById('feedbackArea').style.display = 'none';
+            selectedAnswer = null;
+        } else if (data.success) {
+            showSummary(currentSession);
+        }
+    } catch (e) {
+        alert('Error skipping: ' + e.message);
+    }
+});
+
+// Show summary
+async function showSummary(sessionId) {
+    try {
+        const response = await fetch(`/api/ear-training/session/${sessionId}/summary`);
+        const data = await response.json();
+        
+        if (data.success) {
+            const summary = data.summary;
+            
+            document.getElementById('exerciseArea').style.display = 'none';
+            document.getElementById('summaryArea').style.display = 'block';
+            
+            document.getElementById('finalScore').textContent = summary.score;
+            document.getElementById('maxScore').textContent = summary.max_score;
+            document.getElementById('finalPercentage').textContent = summary.percentage.toFixed(1) + '%';
+            document.getElementById('correctCount').textContent = summary.correct;
+            document.getElementById('totalCount').textContent = summary.total_questions;
+            
+            // Render detailed results
+            const container = document.getElementById('detailedResults');
+            container.innerHTML = '';
+            
+            summary.results.forEach((result, index) => {
+                const div = document.createElement('div');
+                div.style.cssText = `
+                    padding: 1rem;
+                    margin-bottom: 0.5rem;
+                    border-radius: 8px;
+                    background: ${result.correct ? 'rgba(16, 185, 129, 0.1)' : 'rgba(239, 68, 68, 0.1)'};
+                    border: 1px solid ${result.correct ? 'var(--success)' : 'var(--danger)'};
+                `;
+                div.innerHTML = `
+                    <strong>Q${index + 1}:</strong> ${result.correct ? '✅' : '❌'} 
+                    Your answer: ${result.user_answer || '(skipped)'} | 
+                    Correct: ${result.feedback.replace('Correct! ', '').replace('Wrong. The answer was: ', '')}
+                    <br><small style="color: var(--gray);">${result.feedback}</small>
+                `;
+                container.appendChild(div);
+            });
+        }
+    } catch (e) {
+        alert('Error loading summary: ' + e.message);
+    }
+}
+
+// New session
+document.getElementById('newSessionBtn').addEventListener('click', () => {
+    document.getElementById('summaryArea').style.display = 'none';
+    document.getElementById('exerciseArea').style.display = 'none';
+    currentSession = null;
+    currentQuestion = null;
+});
+
+// Retry wrong answers
+document.getElementById('retrySessionBtn').addEventListener('click', async () => {
+    // For now, just start a new session with same settings
+    document.getElementById('startSessionBtn').click();
+});
+
+// Load config on page load
+loadConfig();
+</script>
+
+<style>
+.option-card.selected {
+    border-color: var(--primary) !important;
+    background: rgba(99, 102, 241, 0.2) !important;
+    transform: translateY(-2px);
+}
+
+@media (max-width: 768px) {
+    #optionsContainer {
+        grid-template-columns: 1fr !important;
+    }
+}
+</style>
+{% endblock %}

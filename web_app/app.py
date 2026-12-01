@@ -32,6 +32,7 @@ from web_app.api.analyzer import bp as analyzer_bp
 from web_app.api.circle import bp as circle_bp
 from web_app.api.midi import bp as midi_bp
 from web_app.api.orchestrator import bp as orchestrator_bp
+from web_app.api.ear_training import bp as ear_training_bp
 
 # Register blueprints
 app.register_blueprint(scales_bp, url_prefix="/api/scales")
@@ -42,6 +43,7 @@ app.register_blueprint(analyzer_bp, url_prefix="/api/analyzer")
 app.register_blueprint(circle_bp, url_prefix="/api/circle")
 app.register_blueprint(midi_bp, url_prefix="/api/midi")
 app.register_blueprint(orchestrator_bp, url_prefix="/api/orchestrator")
+app.register_blueprint(ear_training_bp, url_prefix="/api/ear-training")
 
 
 @app.route("/")
@@ -97,6 +99,11 @@ def about():
 @app.route("/realtime")
 def realtime():
     return render_template("realtime.html")
+
+
+@app.route("/ear-training")
+def ear_training():
+    return render_template("ear_training.html")
 
 
 @app.route("/static/<path:filename>")

@@ -1,8 +1,8 @@
 """Core music theory logic modules."""
 
-from . import arpeggios, chords, harmony, intervals, notes, progressions, scales
+from . import arpeggios, chords, harmony, intervals, notes, progressions, scales, ear_training
 
-__all__ = ['notes', 'scales', 'chords', 'arpeggios', 'progressions', 'intervals', 'harmony']
+__all__ = ['notes', 'scales', 'chords', 'arpeggios', 'progressions', 'intervals', 'harmony', 'ear_training']
 
 # Import key classes for convenience
 from .chords import ChordBuilder, dim7, dom7, maj, maj7, min, min7
@@ -11,6 +11,7 @@ from .intervals import Interval
 from .notes import NoteSystem, chromatic_scale, circle_of_fifths
 from .progressions import ProgressionAnalyzer, analyze, find_scales, suggest_scales
 from .scales import ScaleBuilder, blues_minor, dorian, major, minor, mixolydian, pentatonic_minor
+from .ear_training import EarTrainingEngine, EarTrainingSession, ExerciseType, Difficulty, ExerciseQuestion, ExerciseResult
 
 __all__.extend([
     'NoteSystem', 'chromatic_scale', 'circle_of_fifths',
@@ -19,4 +20,5 @@ __all__.extend([
     'Interval',
     'HarmonyEngine', 'analyze', 'create_harmony_engine',
     'ProgressionAnalyzer',
+    'EarTrainingEngine', 'EarTrainingSession', 'ExerciseType', 'Difficulty', 'ExerciseQuestion', 'ExerciseResult',
 ])

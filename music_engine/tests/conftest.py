@@ -2,9 +2,24 @@
 Shared pytest fixtures and configuration for music_engine tests.
 """
 
-from music_engine.models import Arpeggio, Chord, Note, Progression, Scale
+import os
+import sys
 
 import pytest
+
+from music_engine.models import Arpeggio, Chord, Note, Progression, Scale
+
+# Add project root to path for web_app imports
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+
+
+@pytest.fixture(scope="session")
+def client():
+    """Create a test client for the Flask app."""
+    from web_app.app import app
+    app.config['TESTING'] = True
+    with app.test_client() as client:
+        yield client
 
 
 @pytest.fixture

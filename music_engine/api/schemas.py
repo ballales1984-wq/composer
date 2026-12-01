@@ -278,3 +278,69 @@ class HealthResponse(BaseModel):
     """Response model for health check."""
     status: str = 'ok'
     version: str = '1.0.0'
+
+
+# --- Ear Training Models ---
+class EarTrainingExerciseRequest(BaseModel):
+    """Request model for generating an ear training exercise."""
+    type: str = Field(default='note_recognition', description="Exercise type")
+    difficulty: str = Field(default='beginner', description="Difficulty level")
+    num_notes: int = Field(default=1, ge=1, le=5, description="Number of notes for note recognition")
+    num_options: int = Field(default=4, ge=2, le=8, description="Number of answer options")
+    length: int = Field(default=4, ge=2, le=8, description="Melody length for dictation")
+
+
+class EarTrainingExerciseResponse(BaseModel):
+    """Response model for ear training exercise."""
+    success: bool = True
+    question: Optional[Dict[str, Any]] = None
+    error: Optional[str] = None
+
+
+class EarTrainingSessionStartRequest(BaseModel):
+    """Request model for starting an ear training session."""
+    difficulty: str = Field(default='beginner', description="Difficulty level")
+    count: int = Field(default=10, ge=1, le=50, description="Number of questions")
+    types: Optional[List[str]] = Field(default=None, description="List of exercise types")
+
+
+class EarTrainingSessionStartResponse(BaseModel):
+    """Response model for starting an ear training session."""
+    success: bool = True
+    session_id: Optional[str] = None
+    total_questions: Optional[int] = None
+    current_question: Optional[Dict[str, Any]] = None
+    error: Optional[str] = None
+
+
+class EarTrainingAnswerRequest(BaseModel):
+    """Request model for submitting an answer."""
+    answer: str = Field(default='', description="User's answer")
+
+
+class EarTrainingAnswerResponse(BaseModel):
+    """Response model for answer submission."""
+    success: bool = True
+    result: Optional[Dict[str, Any]] = None
+    next_question: Optional[Dict[str, Any]] = None
+    progress: Optional[Dict[str, int]] = None
+    error: Optional[str] = None
+
+
+class EarTrainingSummaryResponse(BaseModel):
+    """Response model for session summary."""
+    success: bool = True
+    summary: Optional[Dict[str, Any]] = None
+    error: Optional[str] = None
+
+
+class EarTrainingTypesResponse(BaseModel):
+    """Response model for exercise types."""
+    success: bool = True
+    types: List[Dict[str, str]] = []
+
+
+class EarTrainingDifficultiesResponse(BaseModel):
+    """Response model for difficulty levels."""
+    success: bool = True
+    difficulties: List[Dict[str, str]] = []
