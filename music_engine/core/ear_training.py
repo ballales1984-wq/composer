@@ -174,7 +174,13 @@ class EarTrainingEngine:
         # Calculate the second note for audio
         root_note = Note(root + '4')
         second_semitone = (root_note.semitone + semitones) % 12
-        second_note = Note.from_semitone(second_semitone).name
+        # Get note name without octave, then add octave 4 explicitly
+        second_note_name = Note.from_semitone(second_semitone).name
+        # Ensure format is like "C#4" not "C#44"
+        if second_note_name[-1].isdigit():
+            second_note = second_note_name[:-1] + '4'
+        else:
+            second_note = second_note_name + '4'
         
         question_text = f"Identify the interval from {root} to {second_note[:-1]}"
         
@@ -220,7 +226,7 @@ class EarTrainingEngine:
             correct_answer=correct,
             options=options_list,
             audio_data={
-                'notes': [n.name + str(n.octave) for n in chord.notes],
+                'notes': [n.name for n in chord.notes],
                 'simultaneous': True,
                 'duration': 2.0
             },
@@ -256,7 +262,7 @@ class EarTrainingEngine:
             correct_answer=correct,
             options=options_list,
             audio_data={
-                'notes': [n.name + str(n.octave) for n in chord.notes],
+                'notes': [n.name for n in chord.notes],
                 'simultaneous': True,
                 'duration': 2.0
             },
@@ -291,7 +297,7 @@ class EarTrainingEngine:
             correct_answer=correct,
             options=options_list,
             audio_data={
-                'notes': [n.name + str(n.octave) for n in scale.notes],
+                'notes': [n.name for n in scale.notes],
                 'simultaneous': False,
                 'duration': 0.5
             },
