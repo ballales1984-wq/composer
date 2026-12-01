@@ -277,6 +277,7 @@ class MidiController {
             const data = await res.json();
             if (!data.success) throw new Error(data.error);
             this.showChord(data.chord);
+            this.playNotes(data.chord.notes);
         } catch (e) {
             console.error(e);
             this.elResult.style.display = 'none';
