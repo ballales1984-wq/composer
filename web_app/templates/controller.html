@@ -268,7 +268,22 @@ class MidiController {
         this.elQual.textContent = QUALITY_FAMILIES[q].label;
         this.elQual.className = 'sel-value quality-accent';
         this.elHint.style.display = 'none';
-        this.playCurrent();
+        // Il pad è solo selettore: aggiorna il risultato visivo ma non suona
+        this.fetchAndShow();
+    }
+
+    async fetchAndShow() {
+        try {
+            const res = await fetch(`/api/chords?root=${encodeURIComponent(this.root)}&quality=${encodeURIComponent(this.quality)}`);
+            const data = await res.json();
+            if (!data.success) throw new Error(data.error);
+            this.showChord(data.chord);
+        } catch (e) {
+            console.error(e);
+            this.elResult.style.display = 'none';
+            this.elEmpty.style.display = 'block';
+            this.elEmpty.textContent = 'Errore nel caricamento dell\'accordo.';
+        }
     }
 
     async playCurrent() {
