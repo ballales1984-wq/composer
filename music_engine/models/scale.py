@@ -243,12 +243,14 @@ class Scale:
             Triad chord (maj, min, or dim based on scale)
         """
         # Determine chord quality based on scale type and degree
-        if self._scale_type in ['major', 'ionian', 'lydian', 'mixolydian', 'minor']:
+        if self._scale_type in ['major', 'ionian', 'lydian', 'mixolydian']:
             triad_qualities = ['maj', 'min', 'min', 'maj', 'maj', 'min', 'dim']
-        elif self._scale_type in ['minor_natural', 'aeolian']:
+        elif self._scale_type in ['minor_natural', 'minor', 'aeolian']:
             triad_qualities = ['min', 'dim', 'maj', 'min', 'min', 'maj', 'maj']
         elif self._scale_type == 'minor_harmonic':
             triad_qualities = ['min', 'dim', 'aug', 'min', 'maj', 'maj', 'dim']
+        elif self._scale_type == 'minor_melodic':
+            triad_qualities = ['min', 'min', 'maj', 'maj', 'maj', 'dim', 'dim']
         elif self._scale_type == 'dorian':
             triad_qualities = ['min', 'min', 'maj', 'maj', 'min', 'dim', 'maj']
         elif self._scale_type == 'phrygian':
