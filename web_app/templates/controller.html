@@ -309,7 +309,6 @@ class MidiController {
             setTimeout(() => { fb.style.display = 'none'; }, 600);
         }
     }
-    }
 
     showChord(chord) {
         this.elEmpty.style.display = 'none';
@@ -326,7 +325,7 @@ class MidiController {
         if (arpeggio) {
             this.audio.playArpeggio(clean, this.octave, 0.25, 0.18);
         } else {
-            this.audio.playChord(clean, this.octave, 1.0, 'triangle');
+            this.audio.playChord(clean, this.octave, 1.0);
         }
     }
 
