@@ -167,6 +167,12 @@ class AudioManager {
 // Global instance
 const audioManager = new AudioManager();
 
+// Expose in browser for other components (e.g. MIDI controller page)
+if (typeof window !== 'undefined') {
+    window.audioManager = audioManager;
+    window.AudioManager = AudioManager;
+}
+
 // Export for module usage
 if (typeof module !== 'undefined' && module.exports) {
     module.exports = AudioManager;

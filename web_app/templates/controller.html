@@ -1,0 +1,331 @@
+{% extends "base.html" %}
+
+{% block title %}MIDI Controller - Music Theory Engine{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h1>🎹 MIDI Controller</h1>
+    <p>Stile TheoryBoard: seleziona la <strong>fondamentale</strong> sulla tastiera sopra e il <strong>tipo di accordo</strong> sui pad colorati sotto.</p>
+</div>
+
+<div class="card">
+    <div class="card-header">
+        <h2 class="card-title">Selezione Accordo</h2>
+        <div id="current-selection" class="selection-badge">
+            <span class="sel-label">Fondamentale:</span> <span class="sel-value" id="sel-root">C</span>
+            <span class="sel-sep">+</span>
+            <span class="sel-label">Tipo:</span> <span class="sel-value" id="sel-quality">Maggiore</span>
+        </div>
+    </div>
+
+    <!-- Tastiera fondamentale (una ottava cromatica) -->
+    <div class="keyboard-section">
+        <label class="section-label">1. Fondamentale (tastiera pianoforte)</label>
+        <div id="root-keyboard" class="piano-keyboard"></div>
+    </div>
+
+    <!-- Pad tipi di accordo -->
+    <div class="chord-section">
+        <label class="section-label">2. Tipo di accordo (pad colorati per famiglia)</label>
+        <div id="chord-pads-legend" class="pad-legend"></div>
+        <div id="chord-pads" class="chord-pads"></div>
+        <p class="hint" id="pad-hint">Seleziona prima una fondamentale, poi un tipo di accordo.</p>
+    </div>
+</div>
+
+<!-- Risultato e riproduzione -->
+<div class="card">
+    <div class="card-header">
+        <h2 class="card-title">Accordo</h2>
+    </div>
+    <div id="chord-result" class="result-box" style="display: none;">
+        <div class="result-title">Nome</div>
+        <div class="result-value" id="res-name">-</div>
+        <div class="result-title" style="margin-top: 1rem;">Note</div>
+        <div class="note-list" id="res-notes"></div>
+        <div class="result-title" style="margin-top: 1rem;">Intervalli (semitoni)</div>
+        <div class="note-list" id="res-intervals"></div>
+        <div style="margin-top: 1rem; display: flex; gap: 0.5rem;">
+            <button id="btn-play" class="btn btn-success">▶ Suona accordo</button>
+            <button id="btn-arpeggio" class="btn btn-secondary">♪ Arpeggio</button>
+        </div>
+    </div>
+    <div id="chord-empty" style="color: var(--gray); text-align: center; padding: 2rem;">
+        Seleziona una fondamentale e un tipo di accordo per visualizzarli qui.
+    </div>
+</div>
+
+<style>
+    .page-header { text-align: center; margin-bottom: 2rem; }
+    .page-header h1 { font-size: 2rem; margin-bottom: 0.5rem; }
+    .page-header p { color: var(--gray); max-width: 700px; margin: 0 auto; }
+
+    .selection-badge {
+        display: flex; align-items: center; gap: 1rem; justify-content: center;
+        flex-wrap: wrap; padding: 1rem; background: var(--dark); border-radius: 10px;
+        border: 1px solid var(--border); margin-bottom: 1.5rem;
+    }
+    .sel-label { font-size: 0.8rem; color: var(--gray); text-transform: uppercase; letter-spacing: 0.05em; }
+    .sel-value { font-size: 1.5rem; font-weight: 700; color: var(--light); }
+    .sel-value.root-accent { color: var(--primary); }
+    .sel-value.quality-accent { color: var(--secondary); }
+    .sel-sep { color: var(--gray); font-weight: 700; font-size: 1.25rem; }
+
+    .keyboard-section, .chord-section { margin-bottom: 2rem; }
+    .section-label { display: block; font-weight: 600; color: var(--light); margin-bottom: 0.75rem; font-size: 1rem; }
+
+    /* Pianoforte una ottava */
+    .piano-keyboard { display: inline-block; user-select: none; }
+    .piano-keyboard svg { overflow: visible; display: block; }
+    .key { cursor: pointer; stroke-width: 1; transition: fill 0.1s, opacity 0.15s; }
+    .key.white { fill: url(#whiteKeyGrad); stroke: #ccc; }
+    .key.black { fill: url(#blackKeyGrad); stroke: #111; rx: 3; }
+    .key.white.active { fill: var(--primary) !important; stroke: #4f46e5; }
+    .key.black.active { fill: #4f46e5 !important; stroke: #4338ca; }
+    .key.white:hover { opacity: 0.85; }
+    .key.black:hover { opacity: 0.9; }
+    .key-label { fill: #666; font-size: 11px; text-anchor: middle; pointer-events: none; font-weight: 600; }
+    .key-label.black { font-size: 9px; fill: #ccc; }
+
+    /* Pad accordi */
+    .pad-legend { display: flex; gap: 1rem; flex-wrap: wrap; margin-bottom: 0.75rem; font-size: 0.8rem; color: var(--gray); }
+    .legend-item { display: flex; align-items: center; gap: 0.35rem; }
+    .legend-dot { width: 10px; height: 10px; border-radius: 50%; }
+
+    .chord-pads { display: flex; gap: 0.5rem; flex-wrap: wrap; }
+    .chord-pad {
+        flex: 0 0 auto; width: 78px; height: 78px; border-radius: 10px;
+        border: 2px solid rgba(255,255,255,0.06); color: #fff; font-weight: 700;
+        font-size: 0.9rem; display: flex; flex-direction: column; align-items: center;
+        justify-content: center; gap: 2px; cursor: pointer; transition: all 0.15s;
+        user-select: none; outline: none;
+    }
+    .chord-pad .pad-sym { font-size: 1.05rem; line-height: 1; }
+    .chord-pad .pad-name { font-size: 0.62rem; opacity: 0.9; text-align: center; line-height: 1.1; }
+    .chord-pad:hover { transform: translateY(-2px); opacity: 0.95; border-color: rgba(255,255,255,0.3); }
+    .chord-pad.active { transform: scale(1.05); box-shadow: 0 0 0 3px rgba(255,255,255,0.25); border-color: #fff; }
+    .chord-pad:active { transform: scale(0.96); }
+
+    .hint { color: var(--gray); font-size: 0.85rem; margin-top: 0.5rem; }
+
+    /* Risultato */
+    #btn-play, #btn-arpeggio { font-size: 0.9rem; padding: 0.6rem 1rem; }
+
+    @media (max-width: 640px) {
+        .chord-pad { width: 66px; height: 66px; }
+        .selection-badge .sel-value { font-size: 1.2rem; }
+    }
+</style>
+
+<script>
+const ROOT_NOTES = ['C','C#','D','D#','E','F','F#','G','G#','A','A#','B'];
+const OCTAVE = 4;
+
+// Famiglie e colori per i pad (stesso stile della richiesta: colori per famiglia)
+const QUALITY_FAMILIES = {
+    maj:   { label: 'Maggiore',   fam: 'Triade Maggiore',   color: '#10b981' },
+    min:   { label: 'Minore',     fam: 'Triade Minore',     color: '#ef4444' },
+    dom7:  { label: '7ª Dominante',fam: 'Settime',          color: '#3b82f6' },
+    maj7:  { label: 'Mag7',       fam: 'Settime',           color: '#6366f1' },
+    min7:  { label: 'Min7',       fam: 'Settime',           color: '#818cf8' },
+    dim7:  { label: 'Dim7',       fam: 'Settime',           color: '#a855f7' },
+    min7b5:{ label: 'Semidim.',   fam: 'Settime',           color: '#c084fc' },
+    sus2:  { label: 'Sus2',       fam: 'Sospesi',           color: '#f59e0b' },
+    sus4:  { label: 'Sus4',       fam: 'Sospesi',           color: '#d97706' },
+    dim:   { label: 'Diminuito',  fam: 'Triade Minore',     color: '#f472b6' },
+    aug:   { label: 'Aumentato',  fam: 'Triade Maggiore',   color: '#34d399' },
+    6:     { label: '6ª',         fam: 'Seste/Estensioni',  color: '#ec4899' },
+    min6:  { label: 'Min6',       fam: 'Seste/Estensioni',  color: '#db2777' },
+    9:     { label: 'Add9/9ª',    fam: 'Seste/Estensioni',  color: '#8b5cf6' },
+    maj9:  { label: 'Mag9',       fam: 'Seste/Estensioni',  color: '#7c3aed' },
+};
+
+const ORDER = ['maj','min','dom7','maj7','min7','sus2','sus4','dim','aug','6','min6','9','min7b5','dim7','maj9'];
+
+class MidiController {
+    constructor() {
+        this.root = 'C';
+        this.quality = 'maj';
+        this.octave = OCTAVE;
+        this.audio = window.audioManager;
+        this.chords = {}; // quality -> {label, fam, color}
+        this.elRoot = document.getElementById('sel-root');
+        this.elQual = document.getElementById('sel-quality');
+        this.elHint = document.getElementById('pad-hint');
+        this.elResult = document.getElementById('chord-result');
+        this.elEmpty = document.getElementById('chord-empty');
+        this.activeRootEl = null;
+        this.activePadEl = null;
+    }
+
+    async init() {
+        this.renderKeyboard();
+        this.renderPads();
+        this.bindEvents();
+        // Suona di default C Maggiore
+        this.playCurrent();
+    }
+
+    renderKeyboard() {
+        const container = document.getElementById('root-keyboard');
+        const width = 760, height = 170;
+        const whiteKeys = ['C','D','E','F','G','A','B'];
+        const blackPos = { C:0, D:1, F:3, G:4, A:5 }; // indice del tasto bianco a cui il nero si riferisce
+        const wk = width / 7;
+
+        let svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}" style="font-family:Inter,sans-serif;">
+            <defs>
+                <linearGradient id="whiteKeyGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+                    <stop offset="0%" stop-color="#ffffff"/><stop offset="100%" stop-color="#e8e8e8"/>
+                </linearGradient>
+                <linearGradient id="blackKeyGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+                    <stop offset="0%" stop-color="#333"/><stop offset="100%" stop-color="#111"/>
+                </linearGradient>
+            </defs>`;
+
+        // Tasti bianchi
+        whiteKeys.forEach((note, i) => {
+            const x = i * wk;
+            const active = note === this.root ? ' class="key white active"' : ' class="key white"';
+            svg += `<rect${active} x="${x}" y="0" width="${wk-2}" height="${height}" data-note="${note}" data-octave="${this.octave}"/>`;
+            svg += `<text x="${x+wk/2}" y="${height-24}" class="key-label" data-note="${note}">${note}</text>`;
+        });
+        // Tasti neri (dopo, così stanno sopra)
+        Object.entries(blackPos).forEach(([note, i]) => {
+            const blackNote = note + '#';
+            const x = (i + 0.62) * wk;
+            const bw = wk * 0.55;
+            const bh = height * 0.56;
+            const active = blackNote === this.root ? ' class="key black active"' : ' class="key black"';
+            svg += `<rect${active} x="${x}" y="0" width="${bw}" height="${bh}" data-note="${blackNote}" data-octave="${this.octave}"/>`;
+            svg += `<text x="${x+bw/2}" y="${bh-10}" class="key-label black" data-note="${blackNote}">${blackNote}</text>`;
+        });
+        svg += '</svg>';
+        container.innerHTML = svg;
+
+        container.querySelectorAll('rect').forEach(rect => {
+            rect.addEventListener('click', () => {
+                this.setRoot(rect.dataset.note, rect);
+            });
+        });
+    }
+
+    renderPads() {
+        const legend = document.getElementById('chord-pads-legend');
+        const pads = document.getElementById('chord-pads');
+        // Legenda famiglie
+        const families = [...new Set(ORDER.map(q => QUALITY_FAMILIES[q].fam))];
+        let famHtml = '';
+        const famColors = {
+            'Triade Maggiore':'#10b981','Triade Minore':'#ef4444','Settime':'#3b82f6',
+            'Sospesi':'#f59e0b','Seste/Estensioni':'#ec4899'
+        };
+        families.forEach(f => {
+            famHtml += `<div class="legend-item"><div class="legend-dot" style="background:${famColors[f]}"></div><span>${f}</span></div>`;
+        });
+        legend.innerHTML = famHtml;
+
+        pads.innerHTML = '';
+        ORDER.forEach(q => {
+            const info = QUALITY_FAMILIES[q];
+            const btn = document.createElement('button');
+            btn.className = `chord-pad ${q === this.quality ? 'active' : ''}`;
+            btn.style.background = info.color;
+            btn.dataset.quality = q;
+            btn.title = `${info.label} - ${info.fam}`;
+            btn.innerHTML = `<div class="pad-sym">${this.symbol(q)}</div><div class="pad-name">${info.label}</div>`;
+            btn.addEventListener('click', () => this.setQuality(q, btn));
+            pads.appendChild(btn);
+        });
+    }
+
+    symbol(q) {
+        const s = { maj:'maj', min:'m', dom7:'7', maj7:'maj7', min7:'m7', dim7:'dim7', min7b5:'m7♭5', sus2:'sus2', sus4:'sus4', dim:'dim', aug:'aug', 6:'6', min6:'m6', 9:'add9', maj9:'maj9' };
+        return s[q] || q;
+    }
+
+    bindEvents() {
+        document.getElementById('btn-play').addEventListener('click', () => this.playCurrent());
+        document.getElementById('btn-arpeggio').addEventListener('click', () => this.playArpeggio());
+    }
+
+    setRoot(note, el) {
+        this.root = note;
+        // aggiorna attivo tastiera
+        if (this.activeRootEl) this.activeRootEl.classList.remove('active');
+        el.classList.add('active');
+        this.activeRootEl = el;
+        this.elRoot.textContent = note;
+        this.elRoot.className = 'sel-value root-accent';
+        this.playCurrent();
+    }
+
+    setQuality(q, el) {
+        this.quality = q;
+        document.querySelectorAll('.chord-pad').forEach(p => p.classList.remove('active'));
+        el.classList.add('active');
+        this.activePadEl = el;
+        this.elQual.textContent = QUALITY_FAMILIES[q].label;
+        this.elQual.className = 'sel-value quality-accent';
+        this.elHint.style.display = 'none';
+        this.playCurrent();
+    }
+
+    async playCurrent() {
+        try {
+            const res = await fetch(`/api/chords?root=${encodeURIComponent(this.root)}&quality=${encodeURIComponent(this.quality)}`);
+            const data = await res.json();
+            if (!data.success) throw new Error(data.error);
+            this.showChord(data.chord);
+        } catch (e) {
+            console.error(e);
+            this.elResult.style.display = 'none';
+            this.elEmpty.style.display = 'block';
+            this.elEmpty.textContent = 'Errore nel caricamento dell\'accordo.';
+        }
+    }
+
+    showChord(chord) {
+        this.elEmpty.style.display = 'none';
+        this.elResult.style.display = 'block';
+        document.getElementById('res-name').textContent = chord.name;
+        document.getElementById('res-notes').innerHTML = chord.notes.map(n => `<span class="note-tag">${this.stripOctave(n)}</span>`).join('');
+        document.getElementById('res-intervals').innerHTML = (chord.semitones || []).map(s => `<span class="note-tag">${s}</span>`).join('');
+    }
+
+    stripOctave(n) { return String(n).replace(/\d+$/,''); }
+
+    playNotes(notes, arpeggio = false) {
+        const clean = notes.map(n => this.stripOctave(n));
+        if (arpeggio) {
+            this.audio.playArpeggio(clean, this.octave, 0.25, 0.18);
+        } else {
+            this.audio.playChord(clean, this.octave, 1.0, 'triangle');
+        }
+    }
+
+    playCurrentSound() {
+        fetch(`/api/chords?root=${encodeURIComponent(this.root)}&quality=${encodeURIComponent(this.quality)}`)
+            .then(r => r.json())
+            .then(data => {
+                if (data.success) this.playNotes(data.chord.notes);
+            });
+    }
+
+    playArpeggio() {
+        fetch(`/api/chords?root=${encodeURIComponent(this.root)}&quality=${encodeURIComponent(this.quality)}`)
+            .then(r => r.json())
+            .then(data => { if (data.success) this.playNotes(data.chord.notes, true); });
+    }
+}
+
+document.addEventListener('DOMContentLoaded', async () => {
+    const ctrl = new MidiController();
+    await ctrl.init();
+    window.midiController = ctrl;
+});
+</script>
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/audio_manager.js') }}"></script>
+{% endblock %}
+{% endblock %}
