@@ -45,9 +45,8 @@
         <div class="note-list" id="res-notes"></div>
         <div class="result-title" style="margin-top: 1rem;">Intervalli (semitoni)</div>
         <div class="note-list" id="res-intervals"></div>
-        <div style="margin-top: 1rem; display: flex; gap: 0.5rem;">
-            <button id="btn-play" class="btn btn-success">▶ Suona accordo</button>
-            <button id="btn-arpeggio" class="btn btn-secondary">♪ Arpeggio</button>
+        <div style="margin-top: 1rem; display: flex; gap: 0.5rem; justify-content: center;">
+            <span id="sound-feedback" class="sound-feedback" style="display:none;">🔊 Suonando...</span>
         </div>
     </div>
     <div id="chord-empty" style="color: var(--gray); text-align: center; padding: 2rem;">
@@ -108,8 +107,10 @@
 
     .hint { color: var(--gray); font-size: 0.85rem; margin-top: 0.5rem; }
 
+    .sound-feedback { color: var(--primary); font-size: 0.85rem; margin-left: 0.5rem; animation: ping 1.5s infinite; }
+    @keyframes ping { 0% { opacity: 1; } 50% { opacity: 0.4; } 100% { opacity: 1; } }
+
     /* Risultato */
-    #btn-play, #btn-arpeggio { font-size: 0.9rem; padding: 0.6rem 1rem; }
 
     @media (max-width: 640px) {
         .chord-pad { width: 66px; height: 66px; }
@@ -245,8 +246,7 @@ class MidiController {
     }
 
     bindEvents() {
-        document.getElementById('btn-play').addEventListener('click', () => this.playCurrent());
-        document.getElementById('btn-arpeggio').addEventListener('click', () => this.playArpeggio());
+        // Suono automatico al cambio di fondamentale o tipo (niente bottoni play necessari)
     }
 
     setRoot(note, el) {
@@ -272,18 +272,28 @@ class MidiController {
     }
 
     async playCurrent() {
+        const fb = document.getElementById('sound-feedback');
         try {
+            fb.style.display = 'inline-block';
             const res = await fetch(`/api/chords?root=${encodeURIComponent(this.root)}&quality=${encodeURIComponent(this.quality)}`);
             const data = await res.json();
             if (!data.success) throw new Error(data.error);
             this.showChord(data.chord);
             this.playNotes(data.chord.notes);
+            // breve lampeggio sul pad attivo
+            if (this.activePadEl) {
+                this.activePadEl.style.filter = 'brightness(1.4)';
+                setTimeout(() => this.activePadEl.style.filter = '', 180);
+            }
         } catch (e) {
             console.error(e);
             this.elResult.style.display = 'none';
             this.elEmpty.style.display = 'block';
             this.elEmpty.textContent = 'Errore nel caricamento dell\'accordo.';
+        } finally {
+            setTimeout(() => { fb.style.display = 'none'; }, 600);
         }
+    }
     }
 
     showChord(chord) {
