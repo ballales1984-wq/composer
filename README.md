@@ -2,7 +2,7 @@
 
 [![Tests](https://github.com/ballales1984-wq/composer/actions/workflows/test.yml/badge.svg)](https://github.com/ballales1984-wq/composer/actions/workflows/test.yml)
 [![Coverage](https://codecov.io/gh/ballales1984-wq/composer/branch/main/graph/badge.svg)](https://codecov.io/gh/ballales1984-wq/composer)
-[![Live Demo](https://img.shields.io/badge/demo-live-success?style=for-the-badge)](https://composer-06ak.onrender.com)
+[![Live Demo](https://img.shields.io/badge/demo-live-success?style=for-the-badge)](https://music-theory-engine.onrender.com)
 [![Python Version](https://img.shields.io/pypi/pyversions/music-theory-engine.svg)](https://pypi.org/project/music-theory-engine/)
 
 A comprehensive Python library and web application for music theory analysis, composition, and education.
@@ -21,7 +21,7 @@ A comprehensive Python library and web application for music theory analysis, co
 
 ## 🚀 Try It Now
 
-**Live Demo**: https://composer-06ak.onrender.com
+**Live Demo**: https://music-theory-engine.onrender.com
 
 ## Installation
 
@@ -135,4 +135,4 @@ Contributions are welcome! Please feel free to submit a Pull Request.
 
 ## Author
 
-Music Theory Engine - 2024
+Music Theory Engine - 2026

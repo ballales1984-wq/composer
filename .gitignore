@@ -48,3 +48,10 @@ Thumbs.db
 web_app/__pycache__/
 web_app/api/__pycache__/
 
+
+# Coverage
+.coverage
+coverage.xml
+htmlcov/
+.pytest_cache/
+.ruff_cache/
